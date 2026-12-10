@@ -1,0 +1,120 @@
+const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
+
+function salvar() {
+  localStorage.setItem("entregas", JSON.stringify(entregas));
+}
+
+function formatar(valor) {
+  return "R$ " + valor.toFixed(2).replace(".", ",");
+}
+
+function textoDaEntrega(entrega) {
+  let texto = entrega.endereco + " - " + entrega.pagamento + " - " + formatar(entrega.taxa);
+
+  if (entrega.observacao) {
+    texto = texto + " - " + entrega.observacao;
+  }
+
+  return texto;
+}
+
+function removerEntrega(posicao) {
+  entregas.splice(posicao, 1);
+  salvar();
+  atualizarTela();
+}
+
+function gerarRelatorio() {
+  const hoje = new Date().toLocaleDateString("pt-BR");
+  const diaria = Number(document.getElementById("diaria").value) || 0;
+  let texto = "RELATÓRIO DE ENTREGAS - " + hoje + "\n\n";
+  let totalTaxas = 0;
+
+  for (let i = 0; i < entregas.length; i++) {
+    texto = texto + (i + 1) + ") " + textoDaEntrega(entregas[i]) + "\n";
+    totalTaxas = totalTaxas + entregas[i].taxa;
+  }
+
+  texto = texto + "\nTotal de taxas: " + formatar(totalTaxas);
+  texto = texto + "\nDiária: " + formatar(diaria);
+  texto = texto + "\nTOTAL: " + formatar(totalTaxas + diaria);
+
+  document.getElementById("relatorio").value = texto;
+}
+
+function atualizarTela() {
+  const lista = document.getElementById("lista");
+  lista.innerHTML = "";
+  let totalTaxas = 0;
+
+  for (let i = 0; i < entregas.length; i++) {
+    const entrega = entregas[i];
+    const item = document.createElement("li");
+    item.textContent = textoDaEntrega(entrega);
+
+    const botao = document.createElement("button");
+    botao.textContent = "Remover";
+    botao.addEventListener("click", function () {
+      removerEntrega(i);
+    });
+
+    item.appendChild(botao);
+    lista.appendChild(item);
+    totalTaxas = totalTaxas + entrega.taxa;
+  }
+
+  const diaria = Number(document.getElementById("diaria").value) || 0;
+  const total = totalTaxas + diaria;
+  document.getElementById("total").textContent = "Total: " + formatar(total);
+
+  gerarRelatorio();
+}
+
+document.getElementById("adicionar").addEventListener("click", function () {
+  const endereco = document.getElementById("endereco").value;
+  const pagamento = document.getElementById("pagamento").value;
+  const taxaTexto = document.getElementById("taxa").value;
+  const observacao = document.getElementById("observacao").value;
+
+  if (endereco === "" || taxaTexto === "") {
+    return;
+  }
+
+  entregas.push({
+    endereco: endereco,
+    pagamento: pagamento,
+    taxa: Number(taxaTexto),
+    observacao: observacao
+  });
+
+  salvar();
+
+  document.getElementById("endereco").value = "";
+  document.getElementById("taxa").value = "";
+  document.getElementById("observacao").value = "";
+  atualizarTela();
+});
+
+document.getElementById("diaria").value = localStorage.getItem("diaria") || "";
+
+document.getElementById("diaria").addEventListener("input", function () {
+  localStorage.setItem("diaria", document.getElementById("diaria").value);
+  atualizarTela();
+});
+
+document.getElementById("copiar").addEventListener("click", function () {
+  const texto = document.getElementById("relatorio").value;
+  navigator.clipboard.writeText(texto);
+});
+
+document.getElementById("novo-dia").addEventListener("click", function () {
+  const certeza = confirm("Apagar todas as entregas e começar um novo dia?");
+
+  if (certeza) {
+    entregas.length = 0;
+    salvar();
+    atualizarTela();
+  }
+});
+
+atualizarTela();

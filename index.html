@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Relatório de Entregas</title>
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <h1>Relatório de Entregas</h1>
+
+  <input type="text" id="endereco" placeholder="Endereço">
+
+  <select id="pagamento">
+    <option>Pix</option>
+    <option>Dinheiro</option>
+    <option>Cartão</option>
+  </select>
+
+  <input type="number" id="taxa" placeholder="Taxa (R$)">
+
+  <input type="text" id="observacao" placeholder="Observação (ex: deve 3)">
+
+  <button id="adicionar">Adicionar entrega</button>
+
+  <h2>Entregas do dia</h2>
+  <ul id="lista"></ul>
+
+  <input type="number" id="diaria" placeholder="Diária (R$)">
+  <p id="total">Total: R$ 0.00</p>
+
+  <h2>Relatório</h2>
+  <textarea id="relatorio" rows="10" readonly></textarea>
+  <button id="copiar">Copiar relatório</button>
+  <button id="novo-dia">Novo dia</button>
+
+  <script src="./js/script.js"></script>
+</body>
+</html>

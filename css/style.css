@@ -1,0 +1,36 @@
+body {
+  font-family: Arial, sans-serif;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+}
+
+input, select, button {
+  display: block;
+  width: 100%;
+  padding: 12px;
+  margin-bottom: 10px;
+  font-size: 16px;
+  box-sizing: border-box;
+}
+
+button {
+  background-color: #2e7d32;
+  color: white;
+  border: none;
+  border-radius: 6px;
+}
+
+#total {
+  font-size: 20px;
+  font-weight: bold;
+}
+
+li button {
+  display: inline;
+  width: auto;
+  padding: 6px 10px;
+  margin: 0 0 0 8px;
+  font-size: 14px;
+  background-color: #c62828;
+}
