@@ -17,11 +17,18 @@ Na pensão onde trabalho, os pedidos chegam pelo WhatsApp e o atendimento é tod
 
 ## Tecnologias
 
-HTML, CSS e JavaScript (com localStorage)
+Python (Flask), HTML, CSS e JavaScript
 
 ## Como usar
 
-Baixe o projeto e abra o arquivo `index.html` no navegador.
+```
+python -m venv venv
+venv\Scripts\Activate.ps1
+pip install flask
+python app.py
+```
+
+Depois abra http://127.0.0.1:5000 no navegador.
 
 ## Próximos passos
 
@@ -35,4 +42,4 @@ Baixe o projeto e abra o arquivo `index.html` no navegador.
 
 Sou motoboy e estou aprendendo programação construindo uma solução para o meu próprio trabalho. Meu objetivo é migrar para a área de tecnologia.
 
-[Guilherme Cerqueira Limoeiro] - [https://github.com/GCLDevCode]
+Guilherme Cerqueira Limoeiro - https://github.com/GCLDevCode
