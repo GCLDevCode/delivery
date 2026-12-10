@@ -1,18 +1,71 @@
-from datetime import date
-from flask import Flask, jsonify, render_template, request
+import os
+from datetime import date, timedelta
+from functools import wraps
+
+from flask import (Flask, jsonify, redirect, render_template, request,
+                   session, url_for)
+from werkzeug.security import check_password_hash
+
 from database import conectar, criar_tabelas
 
 app = Flask(__name__)
+app.secret_key = os.environ.get("SECRET_KEY", "chave-de-desenvolvimento-troque-depois")
+app.permanent_session_lifetime = timedelta(days=30)
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
 criar_tabelas()
 
 
+def login_obrigatorio(funcao):
+    @wraps(funcao)
+    def verificar(*args, **kwargs):
+        if "usuario" not in session:
+            if request.path.startswith("/api/"):
+                return jsonify({"erro": "não autenticado"}), 401
+            return redirect(url_for("login"))
+        return funcao(*args, **kwargs)
+    return verificar
+
+
+@app.route("/login", methods=["GET", "POST"])
+def login():
+    erro = None
+
+    if request.method == "POST":
+        usuario = request.form["usuario"].strip()
+        senha = request.form["senha"]
+
+        conexao = conectar()
+        linha = conexao.execute(
+            "SELECT * FROM usuarios WHERE usuario = ?", (usuario,)
+        ).fetchone()
+        conexao.close()
+
+        if linha and check_password_hash(linha["senha_hash"], senha):
+            session.permanent = True
+            session["usuario"] = linha["usuario"]
+            session["perfil"] = linha["perfil"]
+            return redirect(url_for("inicio"))
+
+        erro = "Usuário ou senha incorretos."
+
+    return render_template("login.html", erro=erro)
+
+
+@app.route("/logout")
+def logout():
+    session.clear()
+    return redirect(url_for("login"))
+
+
 @app.route("/")
+@login_obrigatorio
 def inicio():
     return render_template("index.html")
 
 
 @app.route("/api/entregas", methods=["GET"])
+@login_obrigatorio
 def listar_entregas():
     hoje = date.today().isoformat()
     conexao = conectar()
@@ -24,6 +77,7 @@ def listar_entregas():
 
 
 @app.route("/api/entregas", methods=["POST"])
+@login_obrigatorio
 def adicionar_entrega():
     dados = request.get_json()
     conexao = conectar()
@@ -44,6 +98,7 @@ def adicionar_entrega():
 
 
 @app.route("/api/entregas/<int:id>", methods=["DELETE"])
+@login_obrigatorio
 def remover_entrega(id):
     conexao = conectar()
     conexao.execute("DELETE FROM entregas WHERE id = ?", (id,))
@@ -53,6 +108,7 @@ def remover_entrega(id):
 
 
 @app.route("/api/diaria", methods=["GET"])
+@login_obrigatorio
 def ver_diaria():
     conexao = conectar()
     linha = conexao.execute(
@@ -64,6 +120,7 @@ def ver_diaria():
 
 
 @app.route("/api/diaria", methods=["PUT"])
+@login_obrigatorio
 def salvar_diaria():
     dados = request.get_json()
     conexao = conectar()

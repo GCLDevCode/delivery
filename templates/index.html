@@ -8,7 +8,7 @@
 </head>
 <body>
   <h1>Relatório de Entregas</h1>
-
+  <p>Olá, {{ session["usuario"] }} - <a href="{{ url_for('logout') }}">Sair</a></p>
   <input type="text" id="endereco" placeholder="Endereço">
 
   <select id="pagamento">

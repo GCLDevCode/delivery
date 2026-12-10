@@ -34,3 +34,8 @@ li button {
   font-size: 14px;
   background-color: #c62828;
 }
+
+.erro {
+  color: #c62828;
+  font-weight: bold;
+}

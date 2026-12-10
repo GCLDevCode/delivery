@@ -16,6 +16,12 @@ function textoDaEntrega(entrega) {
 
 async function carregarEntregas() {
   const resposta = await fetch("/api/entregas");
+
+  if (resposta.status === 401) {
+    window.location.href = "/login";
+    return;
+  }
+
   entregas = await resposta.json();
   atualizarTela();
 }
