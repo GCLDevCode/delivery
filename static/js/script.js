@@ -1,8 +1,4 @@
-const entregas = JSON.parse(localStorage.getItem("entregas")) || [];
-
-function salvar() {
-  localStorage.setItem("entregas", JSON.stringify(entregas));
-}
+let entregas = [];
 
 function formatar(valor) {
   return "R$ " + valor.toFixed(2).replace(".", ",");
@@ -18,10 +14,15 @@ function textoDaEntrega(entrega) {
   return texto;
 }
 
-function removerEntrega(posicao) {
-  entregas.splice(posicao, 1);
-  salvar();
+async function carregarEntregas() {
+  const resposta = await fetch("/api/entregas");
+  entregas = await resposta.json();
   atualizarTela();
+}
+
+async function removerEntrega(id) {
+  await fetch("/api/entregas/" + id, { method: "DELETE" });
+  carregarEntregas();
 }
 
 function gerarRelatorio() {
@@ -47,15 +48,14 @@ function atualizarTela() {
   lista.innerHTML = "";
   let totalTaxas = 0;
 
-  for (let i = 0; i < entregas.length; i++) {
-    const entrega = entregas[i];
+  for (const entrega of entregas) {
     const item = document.createElement("li");
     item.textContent = textoDaEntrega(entrega);
 
     const botao = document.createElement("button");
     botao.textContent = "Remover";
     botao.addEventListener("click", function () {
-      removerEntrega(i);
+      removerEntrega(entrega.id);
     });
 
     item.appendChild(botao);
@@ -70,7 +70,7 @@ function atualizarTela() {
   gerarRelatorio();
 }
 
-document.getElementById("adicionar").addEventListener("click", function () {
+document.getElementById("adicionar").addEventListener("click", async function () {
   const endereco = document.getElementById("endereco").value;
   const pagamento = document.getElementById("pagamento").value;
   const taxaTexto = document.getElementById("taxa").value;
@@ -80,19 +80,21 @@ document.getElementById("adicionar").addEventListener("click", function () {
     return;
   }
 
-  entregas.push({
-    endereco: endereco,
-    pagamento: pagamento,
-    taxa: Number(taxaTexto),
-    observacao: observacao
+  await fetch("/api/entregas", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      endereco: endereco,
+      pagamento: pagamento,
+      taxa: Number(taxaTexto),
+      observacao: observacao
+    })
   });
-
-  salvar();
 
   document.getElementById("endereco").value = "";
   document.getElementById("taxa").value = "";
   document.getElementById("observacao").value = "";
-  atualizarTela();
+  carregarEntregas();
 });
 
 document.getElementById("diaria").value = localStorage.getItem("diaria") || "";
@@ -107,14 +109,4 @@ document.getElementById("copiar").addEventListener("click", function () {
   navigator.clipboard.writeText(texto);
 });
 
-document.getElementById("novo-dia").addEventListener("click", function () {
-  const certeza = confirm("Apagar todas as entregas e começar um novo dia?");
-
-  if (certeza) {
-    entregas.length = 0;
-    salvar();
-    atualizarTela();
-  }
-});
-
-atualizarTela();
+carregarEntregas();
