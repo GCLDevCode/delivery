@@ -52,5 +52,30 @@ def remover_entrega(id):
     return jsonify({"ok": True})
 
 
+@app.route("/api/diaria", methods=["GET"])
+def ver_diaria():
+    conexao = conectar()
+    linha = conexao.execute(
+        "SELECT valor FROM diarias ORDER BY data DESC LIMIT 1"
+    ).fetchone()
+    conexao.close()
+    valor = linha["valor"] if linha else ""
+    return jsonify({"valor": valor})
+
+
+@app.route("/api/diaria", methods=["PUT"])
+def salvar_diaria():
+    dados = request.get_json()
+    conexao = conectar()
+    conexao.execute(
+        "INSERT INTO diarias (data, valor) VALUES (?, ?) "
+        "ON CONFLICT(data) DO UPDATE SET valor = excluded.valor",
+        (date.today().isoformat(), dados["valor"]),
+    )
+    conexao.commit()
+    conexao.close()
+    return jsonify({"ok": True})
+
+
 if __name__ == "__main__":
     app.run(debug=True)

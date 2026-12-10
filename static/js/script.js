@@ -97,11 +97,22 @@ document.getElementById("adicionar").addEventListener("click", async function ()
   carregarEntregas();
 });
 
-document.getElementById("diaria").value = localStorage.getItem("diaria") || "";
-
-document.getElementById("diaria").addEventListener("input", function () {
-  localStorage.setItem("diaria", document.getElementById("diaria").value);
+async function carregarDiaria() {
+  const resposta = await fetch("/api/diaria");
+  const dados = await resposta.json();
+  document.getElementById("diaria").value = dados.valor;
   atualizarTela();
+}
+
+document.getElementById("diaria").addEventListener("input", async function () {
+  atualizarTela();
+  await fetch("/api/diaria", {
+    method: "PUT",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      valor: Number(document.getElementById("diaria").value) || 0
+    })
+  });
 });
 
 document.getElementById("copiar").addEventListener("click", function () {
@@ -110,3 +121,4 @@ document.getElementById("copiar").addEventListener("click", function () {
 });
 
 carregarEntregas();
+carregarDiaria();

@@ -1,9 +1,11 @@
 import sqlite3
 
+
 def conectar():
     conexao = sqlite3.connect("delivery.db")
     conexao.row_factory = sqlite3.Row
     return conexao
+
 
 def criar_tabelas():
     conexao = conectar()
@@ -15,6 +17,12 @@ def criar_tabelas():
             taxa REAL NOT NULL,
             observacao TEXT,
             data TEXT NOT NULL
+        )
+    """)
+    conexao.execute("""
+        CREATE TABLE IF NOT EXISTS diarias (
+            data TEXT PRIMARY KEY,
+            valor REAL NOT NULL
         )
     """)
     conexao.commit()
