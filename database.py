@@ -25,5 +25,13 @@ def criar_tabelas():
             valor REAL NOT NULL
         )
     """)
+    conexao.execute("""
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario TEXT NOT NULL UNIQUE,
+            senha_hash TEXT NOT NULL,
+            perfil TEXT NOT NULL DEFAULT 'atendente'
+        )
+    """)
     conexao.commit()
     conexao.close()
