@@ -76,32 +76,63 @@ function atualizarTela() {
   gerarRelatorio();
 }
 
-document.getElementById("adicionar").addEventListener("click", async function () {
-  const endereco = document.getElementById("endereco").value;
-  const pagamento = document.getElementById("pagamento").value;
-  const taxaTexto = document.getElementById("taxa").value;
-  const observacao = document.getElementById("observacao").value;
 
+document.getElementById("adicionar").addEventListener("click", async function () {
+  const endereco = document.getElementById("endereco").value.trim();
+  const pagamento = document.getElementById("pagamento").value;
+  const taxaTexto = document.getElementById("taxa").value.trim();
+  const observacao = document.getElementById("observacao").value.trim();
+
+  // Verifica se os campos obrigatórios foram preenchidos
   if (endereco === "" || taxaTexto === "") {
+    alert("Preencha o endereço e a taxa da entrega.");
     return;
   }
 
-  await fetch("/api/entregas", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({
-      endereco: endereco,
-      pagamento: pagamento,
-      taxa: Number(taxaTexto),
-      observacao: observacao
-    })
-  });
+  // Converte a taxa para número
+  const taxa = Number(taxaTexto);
 
-  document.getElementById("endereco").value = "";
-  document.getElementById("taxa").value = "";
-  document.getElementById("observacao").value = "";
-  carregarEntregas();
+  // Verifica se a taxa é válida
+  if (!Number.isFinite(taxa) || taxa < 0) {
+    alert("Informe uma taxa válida e não negativa.");
+    return;
+  }
+
+  try {
+    const resposta = await fetch("/api/entregas", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        endereco: endereco,
+        pagamento: pagamento,
+        taxa: taxa,
+        observacao: observacao
+      })
+    });
+
+    if (resposta.status === 401) {
+      window.location.href = "/login";
+      return;
+    }
+
+    if (!resposta.ok) {
+      throw new Error("Erro ao cadastrar entrega.");
+    }
+
+    // Limpa os campos somente depois do cadastro confirmado
+    document.getElementById("endereco").value = "";
+    document.getElementById("taxa").value = "";
+    document.getElementById("observacao").value = "";
+
+    await carregarEntregas();
+
+
+  } catch (erro) {
+    alert("Não foi possível cadastrar a entrega. Tente novamente.");
+    console.error(erro);
+  }
 });
+
 
 async function carregarDiaria() {
   const resposta = await fetch("/api/diaria");
@@ -121,10 +152,33 @@ document.getElementById("diaria").addEventListener("input", async function () {
   });
 });
 
-document.getElementById("copiar").addEventListener("click", function () {
-  const texto = document.getElementById("relatorio").value;
-  navigator.clipboard.writeText(texto);
+
+document.getElementById("copiar").addEventListener("click", async function () {
+    const texto = document.getElementById("relatorio").value;
+
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(texto);
+        } else {
+            const campo = document.getElementById("relatorio");
+
+            campo.focus();
+            campo.select();
+            campo.setSelectionRange(0, campo.value.length);
+
+            const sucesso = document.execCommand("copy");
+
+            if (!sucesso) {
+                throw new Error("Não foi possível copiar.");
+            }
+        }
+
+        alert("Relatório copiado com sucesso!");
+    } catch (erro) {
+        alert("Não foi possível copiar automaticamente. Selecione o texto do relatório e copie manualmente.");
+    }
 });
+
 
 carregarEntregas();
 carregarDiaria();

@@ -5,6 +5,13 @@ body {
   padding: 16px;
 }
 
+label {
+  display: block;
+  margin-bottom: 5px;
+  font-size: 14px;
+  font-weight: bold;
+}
+
 input, select, button {
   display: block;
   width: 100%;

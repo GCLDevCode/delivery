@@ -2,14 +2,17 @@ import os
 from datetime import date, timedelta
 from functools import wraps
 
-from flask import (Flask, jsonify, redirect, render_template, request,
-                   session, url_for)
+from flask import Flask, jsonify, redirect, render_template, request, session, url_for
 from werkzeug.security import check_password_hash
 
 from database import conectar, criar_tabelas
 
 app = Flask(__name__)
-app.secret_key = os.environ.get("SECRET_KEY", "chave-de-desenvolvimento-troque-depois")
+app.secret_key = os.environ.get("SECRET_KEY")
+
+if not app.secret_key:
+    raise RuntimeError("Configure a variável SECRET_KEY.")
+
 app.permanent_session_lifetime = timedelta(days=30)
 app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
 
@@ -24,6 +27,7 @@ def login_obrigatorio(funcao):
                 return jsonify({"erro": "não autenticado"}), 401
             return redirect(url_for("login"))
         return funcao(*args, **kwargs)
+
     return verificar
 
 
@@ -135,4 +139,4 @@ def salvar_diaria():
 
 
 if __name__ == "__main__":
-    app.run(debug=True)
+    app.run(host="0.0.0.0", port=5000, debug=False)

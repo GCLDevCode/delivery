@@ -26,7 +26,14 @@
   <h2>Entregas do dia</h2>
   <ul id="lista"></ul>
 
-  <input type="number" id="diaria" placeholder="Diária (R$)">
+<label for="diaria">Valor da diária (R$)</label>
+<input
+  type="number"
+  id="diaria"
+  placeholder="Digite o valor da diária"
+  step="0.01"
+  min="0"
+>
   <p id="total">Total: R$ 0.00</p>
 
   <h2>Relatório</h2>
