@@ -1,0 +1,49 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tempero Caseiro</title>
+</head>
+<body>
+
+    <h1>Tempero Caseiro</h1>
+
+    <p>Olá, {{ session["nome"] }}!</p>
+    <p>Perfil: {{ session["perfil"] }}</p>
+
+    <a href="{{ url_for('logout') }}">Sair</a>
+
+    {% if session["perfil"] == "proprietario" %}
+
+        <h2>Painel do Proprietário</h2>
+        <ul>
+            <li><a href="{{ url_for('listar_clientes') }}">Clientes</a></li>
+            <li>Pedidos (em desenvolvimento)</li>
+            <li>Entregas (em desenvolvimento)</li>
+            <li>Financeiro (em desenvolvimento)</li>
+            <li>Gerenciar usuários (em desenvolvimento)</li>
+        </ul>
+
+    {% elif session["perfil"] == "atendente" %}
+
+        <h2>Painel do Atendente</h2>
+        <ul>
+            <li><a href="{{ url_for('listar_clientes') }}">Clientes</a></li>
+            <li>Pedidos (em desenvolvimento)</li>
+            <li>Entregas (em desenvolvimento)</li>
+        </ul>
+
+    {% elif session["perfil"] == "motoboy" %}
+
+        <h2>Painel do Motoboy</h2>
+        <ul>
+            <li>Minhas entregas (em desenvolvimento)</li>
+            <li>Registrar pagamentos (em desenvolvimento)</li>
+        </ul>
+
+    {% endif %}
+
+</body>
+</html>

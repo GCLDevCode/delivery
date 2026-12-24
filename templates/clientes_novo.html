@@ -1,0 +1,53 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Novo Cliente - Tempero Caseiro</title>
+</head>
+<body>
+
+    <h1>Cadastrar Cliente</h1>
+
+    <p><a href="{{ url_for('inicio') }}">Voltar ao painel</a></p>
+
+    {% if mensagem %}
+        <p>{{ mensagem }}</p>
+    {% endif %}
+
+    <form method="POST">
+
+        <h2>Dados do cliente</h2>
+
+        <label for="nome">Nome:</label>
+        <input type="text" id="nome" name="nome" required>
+
+        <label for="telefone">Telefone (opcional):</label>
+        <input type="text" id="telefone" name="telefone">
+
+        <h2>Primeiro endereço</h2>
+
+        <label for="apelido">Apelido:</label>
+        <input
+            type="text"
+            id="apelido"
+            name="apelido"
+            placeholder="Ex.: Casa, Trabalho"
+        >
+
+        <label for="endereco">Endereço:</label>
+        <input type="text" id="endereco" name="endereco" required>
+
+        <label for="complemento">Complemento:</label>
+        <input type="text" id="complemento" name="complemento">
+
+        <label for="referencia">Ponto de referência:</label>
+        <input type="text" id="referencia" name="referencia">
+
+        <button type="submit">Cadastrar Cliente</button>
+
+    </form>
+
+</body>
+</html>

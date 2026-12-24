@@ -1,0 +1,80 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes - Tempero Caseiro</title>
+</head>
+<body>
+
+    <h1>Clientes cadastrados</h1>
+
+    <p><a href="{{ url_for('inicio') }}">Voltar ao painel</a></p>
+    <p><a href="{{ url_for('novo_cliente') }}">Cadastrar novo cliente</a></p>
+
+    {% if clientes %}
+
+        {% for cliente in clientes %}
+
+            <section>
+                <h2>{{ cliente.nome }}</h2>
+
+                <p>
+                    Telefone: {{ cliente.telefone or "Não informado" }}
+                </p>
+
+                <p>
+                    Quantidade de pedidos: {{ cliente.quantidade_pedidos }}
+                </p>
+
+                <p>
+                    <a href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}">
+                        Editar cliente
+                    </a>
+                    |
+                    <a href="{{ url_for('novo_endereco', cliente_id=cliente.id) }}">
+                        Adicionar endereço
+                    </a>
+                </p>
+
+                <h3>Endereços:</h3>
+
+                {% if cliente.enderecos %}
+                    <ul>
+                        {% for endereco in cliente.enderecos %}
+                            <li>
+                                <strong>{{ endereco.apelido or "Endereço" }}</strong>
+                                - {{ endereco.endereco }}
+
+                                {% if endereco.complemento %}
+                                    | {{ endereco.complemento }}
+                                {% endif %}
+
+                                {% if endereco.referencia %}
+                                    | Referência: {{ endereco.referencia }}
+                                {% endif %}
+
+                                |
+                                <a href="{{ url_for('editar_endereco', endereco_id=endereco.id) }}">
+                                    Editar endereço
+                                </a>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <p>Nenhum endereço cadastrado.</p>
+                {% endif %}
+
+            </section>
+
+            <hr>
+
+        {% endfor %}
+
+    {% else %}
+        <p>Nenhum cliente cadastrado.</p>
+    {% endif %}
+
+</body>
+</html>
