@@ -1,0 +1,288 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Pedidos - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+        <h1>Pedidos cadastrados</h1>
+
+        <a href="{{ url_for('inicio') }}" class="botao botao-secundario">
+            Voltar ao painel
+        </a>
+    </header>
+
+    <!-- NOVO PEDIDO -->
+    <p>
+        <a href="{{ url_for('novo_pedido') }}" class="botao">
+            + Cadastrar novo pedido
+        </a>
+    </p>
+
+    <!-- MENSAGEM -->
+    {% if mensagem %}
+        <div class="mensagem">
+            {{ mensagem }}
+        </div>
+    {% endif %}
+
+    <!-- FILTROS -->
+    <section class="pedidos-filtros">
+
+        <h2>Buscar pedidos</h2>
+
+        <div class="pedidos-filtros-campos">
+
+            <!-- PESQUISA POR CLIENTE -->
+            <div>
+                <label for="pesquisaPedido">Nome do cliente</label>
+
+                <input
+                    type="search"
+                    id="pesquisaPedido"
+                    placeholder="Digite o nome do cliente..."
+                >
+            </div>
+
+            <!-- FILTRO POR PAGAMENTO -->
+            <div>
+                <label for="filtroStatus">Situação do pagamento</label>
+
+                <select id="filtroStatus">
+                    <option value="todos">Todos os pedidos</option>
+                    <option value="pago">Pagos</option>
+                    <option value="pendente">Pendentes</option>
+                </select>
+            </div>
+
+            <!-- FILTRO POR DATA -->
+            <div>
+                <label for="filtroData">Data do pedido</label>
+
+                <input
+                    type="date"
+                    id="filtroData"
+                >
+            </div>
+
+        </div>
+
+        <!-- CONTADOR -->
+        <p class="pedidos-contador" id="contadorPedidos" aria-live="polite">
+            {{ pedidos|length }} pedido(s) encontrado(s)
+        </p>
+
+    </section>
+
+    <!-- LISTAGEM -->
+    {% if pedidos %}
+
+        <div id="listaPedidos">
+
+            {% for pedido in pedidos %}
+
+                <section
+                    class="pedido {% if pedido.status_pagamento == 'pago' %}pago{% else %}pendente{% endif %}"
+                    data-nome="{{ pedido.nome }}"
+                    data-status="{{ pedido.status_pagamento }}"
+                    data-data="{{ pedido.data[:10] }}"
+                >
+
+                    <!-- IDENTIFICAÇÃO E STATUS -->
+                    <div class="pedido-topo">
+
+                        <h2>Pedido #{{ pedido.id }}</h2>
+
+                        {% if pedido.status_pagamento == "pago" %}
+                            <span class="status status-pago">
+                                ✓ PAGO
+                            </span>
+                        {% else %}
+                            <span class="status status-pendente">
+                                ! PENDENTE
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- DADOS DO PEDIDO -->
+                    <div class="informacoes-pedido">
+
+                        <p>
+                            <strong>Cliente:</strong>
+                            {{ pedido.nome }}
+                        </p>
+
+                        <p>
+                            <strong>Endereço:</strong>
+                            {{ pedido.endereco_entrega }}
+                        </p>
+
+                        <p>
+                            <strong>Valor da marmita:</strong>
+                            R$ {{ "%.2f"|format(pedido.valor_marmita) }}
+                        </p>
+
+                        <p>
+                            <strong>Taxa de entrega:</strong>
+                            R$ {{ "%.2f"|format(pedido.taxa_entrega) }}
+                        </p>
+
+                        <p class="pedido-total">
+                            Total:
+                            R$ {{ "%.2f"|format(pedido.total) }}
+                        </p>
+
+                    </div>
+
+                    <!-- PAGAMENTO CONFIRMADO -->
+                    {% if pedido.status_pagamento == "pago" %}
+
+                        <div class="pagamento">
+
+                            <strong>✓ Pagamento confirmado</strong>
+
+                            <p>
+                                <strong>Forma:</strong>
+
+                                {% if pedido.forma_pagamento == "pix" %}
+                                    Pix
+                                {% elif pedido.forma_pagamento == "cartao" %}
+                                    Cartão
+                                {% elif pedido.forma_pagamento == "dinheiro" %}
+                                    Dinheiro
+                                {% else %}
+                                    Não informado
+                                {% endif %}
+                            </p>
+
+                            {% if pedido.valor_recebido is not none %}
+                                <p>
+                                    <strong>Valor recebido:</strong>
+                                    R$ {{ "%.2f"|format(pedido.valor_recebido) }}
+                                </p>
+                            {% endif %}
+
+                            {% if pedido.troco %}
+                                <p>
+                                    <strong>Troco:</strong>
+                                    R$ {{ "%.2f"|format(pedido.troco) }}
+                                </p>
+                            {% endif %}
+
+                            {% if pedido.pagamento_confirmado_por %}
+                                <p>
+                                    <strong>Confirmado por:</strong>
+                                    {{ pedido.pagamento_confirmado_por }}
+                                </p>
+                            {% endif %}
+
+                            {% if pedido.pagamento_confirmado_em %}
+                                <p>
+                                    <strong>Data da confirmação:</strong>
+                                    {{ pedido.pagamento_confirmado_em }}
+                                </p>
+                            {% endif %}
+
+                        </div>
+
+                    <!-- PAGAMENTO PENDENTE -->
+                    {% else %}
+
+                        <div class="confirmacao">
+
+                            <strong>Confirmar pagamento antecipado</strong>
+
+                            <p>
+                                Confira se o pagamento realmente foi recebido
+                                antes de confirmar.
+                            </p>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('confirmar_pagamento', pedido_id=pedido.id) }}"
+                            >
+
+                                <label for="forma_pagamento_{{ pedido.id }}">
+                                    Forma de pagamento:
+                                </label>
+
+                                <select
+                                    id="forma_pagamento_{{ pedido.id }}"
+                                    name="forma_pagamento"
+                                    required
+                                >
+                                    <option value="">Selecione</option>
+                                    <option value="pix">Pix</option>
+                                    <option value="cartao">Cartão</option>
+                                    <option value="dinheiro">Dinheiro</option>
+                                </select>
+
+                                <button type="submit" class="botao-confirmar">
+                                    Confirmar pagamento
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+
+                    <!-- DATA DO PEDIDO -->
+                    <p class="data-pedido">
+                        Pedido cadastrado em: {{ pedido.data }}
+                    </p>
+
+                </section>
+
+            {% endfor %}
+
+        </div>
+
+        <!-- NENHUM RESULTADO NOS FILTROS -->
+        <div class="cartao pedidos-sem-resultado" id="pedidosSemResultado" hidden>
+
+            <h3>Nenhum pedido encontrado</h3>
+
+            <p>
+                Tente alterar o nome do cliente, a situação do pagamento
+                ou a data selecionada.
+            </p>
+
+        </div>
+
+    {% else %}
+
+        <div class="cartao">
+
+            <h3>Nenhum pedido cadastrado</h3>
+
+            <p>Cadastre um pedido para começar.</p>
+
+            <a href="{{ url_for('novo_pedido') }}" class="botao">
+                Cadastrar primeiro pedido
+            </a>
+
+        </div>
+
+    {% endif %}
+
+</div>
+
+<!-- JAVASCRIPT DOS FILTROS -->
+<script src="{{ url_for('static', filename='js/pedidos.js') }}"></script>
+
+</body>
+</html>

@@ -1,43 +1,87 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Editar Cliente - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>Editar Cliente</h1>
+<div class="container">
 
-    <p><a href="{{ url_for('listar_clientes') }}">Voltar para clientes</a></p>
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+        <h1>Editar cliente</h1>
 
+        <a href="{{ url_for('listar_clientes') }}" class="botao botao-secundario">
+            Voltar para clientes
+        </a>
+    </header>
+
+    <!-- MENSAGEM -->
     {% if mensagem %}
-        <p>{{ mensagem }}</p>
+        <div class="mensagem">
+            {{ mensagem }}
+        </div>
     {% endif %}
 
-    <form method="POST">
+    <!-- FORMULÁRIO -->
+    <form method="POST" class="formulario-cliente">
 
-        <label for="nome">Nome:</label>
-        <input
-            type="text"
-            id="nome"
-            name="nome"
-            value="{{ cliente.nome }}"
-            required
-        >
+        <section class="formulario-secao">
 
-        <label for="telefone">Telefone:</label>
-        <input
-            type="text"
-            id="telefone"
-            name="telefone"
-            value="{{ cliente.telefone or '' }}"
-        >
+            <div class="formulario-titulo">
+                <span>👤</span>
+                <div>
+                    <h2>Dados do cliente</h2>
+                    <p>Atualize as informações cadastradas.</p>
+                </div>
+            </div>
 
-        <button type="submit">Salvar alterações</button>
+            <label for="nome">Nome completo *</label>
+            <input
+                type="text"
+                id="nome"
+                name="nome"
+                value="{{ cliente.nome }}"
+                placeholder="Digite o nome do cliente"
+                required
+            >
+
+            <label for="telefone">Telefone</label>
+            <input
+                type="tel"
+                id="telefone"
+                name="telefone"
+                value="{{ cliente.telefone or '' }}"
+                placeholder="Ex.: (22) 99999-9999"
+            >
+
+            <small>O telefone é opcional.</small>
+
+        </section>
+
+        <!-- BOTÕES -->
+        <div class="formulario-acoes">
+
+            <a href="{{ url_for('listar_clientes') }}" class="botao botao-secundario">
+                Cancelar
+            </a>
+
+            <button type="submit" class="botao botao-confirmar">
+                Salvar alterações
+            </button>
+
+        </div>
 
     </form>
+
+</div>
 
 </body>
 </html>

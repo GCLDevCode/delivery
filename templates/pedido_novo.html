@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Novo Pedido - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+        <h1>Cadastrar novo pedido</h1>
+
+        <a href="{{ url_for('inicio') }}" class="botao botao-secundario">
+            Voltar ao painel
+        </a>
+    </header>
+
+    <!-- MENSAGEM -->
+    {% if mensagem %}
+        <div class="mensagem">
+            {{ mensagem }}
+        </div>
+    {% endif %}
+
+    <!-- FORMULÁRIO -->
+    <form method="POST" class="formulario-cliente">
+
+        <!-- CLIENTE E ENDEREÇO -->
+        <section class="formulario-secao">
+
+            <div class="formulario-titulo">
+                <span>👤</span>
+                <div>
+                    <h2>Cliente e endereço</h2>
+                    <p>Selecione quem receberá o pedido e onde será entregue.</p>
+                </div>
+            </div>
+
+            <label for="cliente_id">Cliente *</label>
+
+            <select name="cliente_id" id="cliente_id" required>
+                <option value="">Selecione um cliente</option>
+
+                {% for cliente in clientes %}
+                    <option value="{{ cliente.id }}">
+                        {{ cliente.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="endereco_id">Endereço de entrega *</label>
+
+            <select name="endereco_id" id="endereco_id" required>
+                <option value="">Selecione um endereço</option>
+
+                {% for cliente in clientes %}
+                    {% for endereco in cliente.enderecos %}
+                        <option
+                            value="{{ endereco.id }}"
+                            data-cliente="{{ cliente.id }}"
+                        >
+                            {{ endereco.apelido or 'Endereço' }} -
+                            {{ endereco.endereco }}
+                        </option>
+                    {% endfor %}
+                {% endfor %}
+            </select>
+
+            <small>
+                Primeiro selecione o cliente para visualizar os endereços disponíveis.
+            </small>
+
+        </section>
+
+        <!-- VALORES -->
+        <section class="formulario-secao">
+
+            <div class="formulario-titulo">
+                <span>💰</span>
+                <div>
+                    <h2>Valores do pedido</h2>
+                    <p>Informe o valor da marmita e a taxa de entrega.</p>
+                </div>
+            </div>
+
+            <label for="valor_marmita">Valor da marmita (R$) *</label>
+
+            <input
+                type="number"
+                id="valor_marmita"
+                name="valor_marmita"
+                min="0"
+                step="0.01"
+                placeholder="0,00"
+                required
+            >
+
+            <label for="taxa_entrega">Taxa de entrega (R$) *</label>
+
+            <input
+                type="number"
+                id="taxa_entrega"
+                name="taxa_entrega"
+                min="0"
+                step="0.01"
+                placeholder="0,00"
+                required
+            >
+
+            <div class="pedido-total-preview">
+                <span>Total do pedido</span>
+                <strong id="totalPedido">R$ 0,00</strong>
+            </div>
+
+        </section>
+
+        <!-- PAGAMENTO -->
+        <section class="formulario-secao">
+
+            <div class="formulario-titulo">
+                <span>💳</span>
+                <div>
+                    <h2>Situação do pagamento</h2>
+                    <p>Informe se o pagamento já foi recebido.</p>
+                </div>
+            </div>
+
+            <label for="status_pagamento">Pagamento *</label>
+
+            <select
+                name="status_pagamento"
+                id="status_pagamento"
+                required
+            >
+                <option value="pendente">Pendente - Receber na entrega</option>
+                <option value="pago">Já pago - Pagamento confirmado</option>
+            </select>
+
+            <div id="areaFormaPagamento">
+
+                <label for="forma_pagamento">Forma de pagamento *</label>
+
+                <select
+                    name="forma_pagamento"
+                    id="forma_pagamento"
+                    disabled
+                >
+                    <option value="">Selecione</option>
+                    <option value="dinheiro">Dinheiro</option>
+                    <option value="pix">Pix</option>
+                    <option value="cartao">Cartão</option>
+                </select>
+
+                <small>
+                    Só selecione uma forma de pagamento se o valor já tiver sido recebido e confirmado.
+                </small>
+
+            </div>
+
+        </section>
+
+        <!-- BOTÕES -->
+        <div class="formulario-acoes">
+
+            <a href="{{ url_for('listar_pedidos') }}" class="botao botao-secundario">
+                Cancelar
+            </a>
+
+            <button type="submit" class="botao botao-confirmar">
+                Cadastrar pedido
+            </button>
+
+        </div>
+
+    </form>
+
+    <p class="pedido-link-lista">
+        <a href="{{ url_for('listar_pedidos') }}">
+            Ver pedidos cadastrados
+        </a>
+    </p>
+
+</div>
+
+<!-- JAVASCRIPT DA TELA -->
+<script>
+
+// ============================================================
+// 1. ELEMENTOS DO FORMULÁRIO
+// ============================================================
+
+const clienteSelect = document.getElementById("cliente_id");
+const enderecoSelect = document.getElementById("endereco_id");
+
+const statusSelect = document.getElementById("status_pagamento");
+const formaSelect = document.getElementById("forma_pagamento");
+
+const valorMarmita = document.getElementById("valor_marmita");
+const taxaEntrega = document.getElementById("taxa_entrega");
+const totalPedido = document.getElementById("totalPedido");
+
+
+// ============================================================
+// 2. FILTRAR ENDEREÇOS PELO CLIENTE
+// ============================================================
+
+function filtrarEnderecos() {
+
+    const clienteId = clienteSelect.value;
+
+    enderecoSelect.value = "";
+
+    const opcoes = enderecoSelect.querySelectorAll("option");
+
+    opcoes.forEach(opcao => {
+
+        if (!opcao.value) {
+            opcao.hidden = false;
+            return;
+        }
+
+        opcao.hidden = opcao.dataset.cliente !== clienteId;
+
+    });
+
+}
+
+
+// ============================================================
+// 3. ATUALIZAR FORMA DE PAGAMENTO
+// ============================================================
+
+function atualizarFormaPagamento() {
+
+    const jaPago = statusSelect.value === "pago";
+
+    formaSelect.disabled = !jaPago;
+    formaSelect.required = jaPago;
+
+    if (!jaPago) {
+        formaSelect.value = "";
+    }
+
+}
+
+
+// ============================================================
+// 4. CALCULAR TOTAL DO PEDIDO
+// ============================================================
+
+function calcularTotal() {
+
+    const marmita = Number(valorMarmita.value) || 0;
+    const entrega = Number(taxaEntrega.value) || 0;
+
+    const total = marmita + entrega;
+
+    totalPedido.textContent = total.toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+}
+
+
+// ============================================================
+// 5. EVENTOS
+// ============================================================
+
+clienteSelect.addEventListener("change", filtrarEnderecos);
+
+statusSelect.addEventListener("change", atualizarFormaPagamento);
+
+valorMarmita.addEventListener("input", calcularTotal);
+taxaEntrega.addEventListener("input", calcularTotal);
+
+
+// ============================================================
+// 6. INICIALIZAÇÃO
+// ============================================================
+
+filtrarEnderecos();
+atualizarFormaPagamento();
+calcularTotal();
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,246 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Minhas Entregas - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+        <h1>Minhas entregas</h1>
+
+        <a href="{{ url_for('inicio') }}" class="botao botao-secundario">
+            Voltar ao painel
+        </a>
+    </header>
+
+    <!-- MENSAGEM -->
+    {% if mensagem %}
+        <div class="mensagem">
+            {{ mensagem }}
+        </div>
+    {% endif %}
+
+    <!-- LISTAGEM DE ENTREGAS -->
+    {% if entregas %}
+
+        <div class="entregas-lista">
+
+            {% for entrega in entregas %}
+
+                <section class="entrega-card">
+
+                    <!-- IDENTIFICAÇÃO -->
+                    <div class="entrega-topo">
+
+                        <h2>Pedido #{{ entrega.id }}</h2>
+
+                        {% if entrega.status_pagamento == "pago" %}
+                            <span class="status status-pago">
+                                PAGO
+                            </span>
+                        {% else %}
+                            <span class="status status-pendente">
+                                PENDENTE
+                            </span>
+                        {% endif %}
+
+                    </div>
+
+                    <!-- CLIENTE -->
+                    <div class="entrega-cliente">
+
+                        <span>👤</span>
+
+                        <div>
+                            <small>Cliente</small>
+                            <h3>{{ entrega.nome }}</h3>
+                        </div>
+
+                    </div>
+
+                    <!-- ENDEREÇO -->
+                    <div class="entrega-endereco">
+
+                        <span>📍</span>
+
+                        <div>
+                            <small>Endereço de entrega</small>
+                            <p>{{ entrega.endereco_entrega }}</p>
+                        </div>
+
+                    </div>
+
+                    <!-- VALORES -->
+                    <div class="entrega-valores">
+
+                        <div>
+                            <span>Marmita</span>
+                            <strong>
+                                R$ {{ "%.2f"|format(entrega.valor_marmita) }}
+                            </strong>
+                        </div>
+
+                        <div>
+                            <span>Entrega</span>
+                            <strong>
+                                R$ {{ "%.2f"|format(entrega.taxa_entrega) }}
+                            </strong>
+                        </div>
+
+                        <div class="entrega-total">
+                            <span>Total do pedido</span>
+                            <strong>
+                                R$ {{ "%.2f"|format(entrega.total) }}
+                            </strong>
+                        </div>
+
+                    </div>
+
+                    <!-- PAGAMENTO JÁ REALIZADO -->
+                    {% if entrega.status_pagamento == "pago" %}
+
+                        <div class="entrega-ja-paga">
+
+                            <span>✓</span>
+
+                            <div>
+                                <strong>JÁ PAGO</strong>
+                                <p>NÃO COBRAR DO CLIENTE</p>
+                            </div>
+
+                        </div>
+
+                        <!-- PAGAMENTO RECEBIDO PELO MOTOBOY -->
+                        {% if not entrega.pagamento_confirmado_por %}
+
+                            <div class="entrega-resumo-pagamento">
+
+                                <h3>Recebimento da entrega</h3>
+
+                                {% if entrega.valor_recebido is not none %}
+                                    <p>
+                                        <strong>Valor recebido:</strong>
+                                        R$ {{ "%.2f"|format(entrega.valor_recebido) }}
+                                    </p>
+                                {% endif %}
+
+                                {% if entrega.troco and entrega.troco > 0 %}
+                                    <p>
+                                        <strong>Troco devolvido:</strong>
+                                        R$ {{ "%.2f"|format(entrega.troco) }}
+                                    </p>
+                                {% endif %}
+
+                            </div>
+
+                        {% endif %}
+
+                    <!-- PAGAMENTO PENDENTE -->
+                    {% else %}
+
+                        <div class="entrega-cobranca">
+
+                            <div class="entrega-alerta">
+                                <strong>Pagamento pendente</strong>
+                                <p>Receber do cliente na entrega.</p>
+                            </div>
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('pagar_entrega', pedido_id=entrega.id) }}"
+                                class="formulario-pagamento-entrega"
+                                data-total="{{ entrega.total }}"
+                            >
+
+                                <label for="codigo_{{ entrega.id }}">
+                                    Forma de pagamento
+                                </label>
+
+                                <select
+                                    name="codigo"
+                                    id="codigo_{{ entrega.id }}"
+                                    class="forma-entrega"
+                                    required
+                                >
+                                    <option value="">Selecione</option>
+                                    <option value="C">C - Cartão</option>
+                                    <option value="P">P - Pix direto</option>
+                                    <option value="D">D - Dinheiro</option>
+                                </select>
+
+                                <!-- DINHEIRO -->
+                                <div
+                                    class="entrega-dinheiro"
+                                    id="dinheiro_{{ entrega.id }}"
+                                    hidden
+                                >
+
+                                    <label for="valor_{{ entrega.id }}">
+                                        Valor entregue pelo cliente (R$)
+                                    </label>
+
+                                    <input
+                                        type="number"
+                                        name="valor_entregue"
+                                        id="valor_{{ entrega.id }}"
+                                        min="0"
+                                        step="0.01"
+                                        placeholder="Ex.: 50,00"
+                                    >
+
+                                    <div class="entrega-troco">
+                                        <span>Troco a devolver</span>
+                                        <strong id="troco_{{ entrega.id }}">
+                                            R$ 0,00
+                                        </strong>
+                                    </div>
+
+                                </div>
+
+                                <button
+                                    type="submit"
+                                    class="botao-confirmar"
+                                >
+                                    Confirmar recebimento
+                                </button>
+
+                            </form>
+
+                        </div>
+
+                    {% endif %}
+
+                </section>
+
+            {% endfor %}
+
+        </div>
+
+    {% else %}
+
+        <div class="cartao entregas-vazio">
+            <span>📦</span>
+            <h3>Nenhuma entrega cadastrada</h3>
+            <p>Quando houver pedidos disponíveis, eles aparecerão aqui.</p>
+        </div>
+
+    {% endif %}
+
+</div>
+
+<!-- JAVASCRIPT DAS ENTREGAS -->
+<script src="{{ url_for('static', filename='js/entregas.js') }}"></script>
+
+</body>
+</html>

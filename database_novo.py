@@ -72,6 +72,25 @@ def criar_tabelas():
         )
     """)
 
+    # Adiciona campos de auditoria do pagamento, caso ainda não existam.
+    colunas = conexao.execute(
+        "PRAGMA table_info(pedidos)"
+    ).fetchall()
+
+    nomes_colunas = [coluna["name"] for coluna in colunas]
+
+    if "pagamento_confirmado_por" not in nomes_colunas:
+        conexao.execute("""
+            ALTER TABLE pedidos
+            ADD COLUMN pagamento_confirmado_por TEXT
+        """)
+
+    if "pagamento_confirmado_em" not in nomes_colunas:
+        conexao.execute("""
+            ALTER TABLE pedidos
+            ADD COLUMN pagamento_confirmado_em TEXT
+        """)
+
     # Tabela de usuários
     conexao.execute("""
         CREATE TABLE IF NOT EXISTS usuarios (
@@ -285,7 +304,9 @@ def cadastrar_pedido(
     endereco_id,
     endereco_entrega,
     valor_marmita,
-    taxa_entrega
+    taxa_entrega,
+    status_pagamento="pendente",
+    forma_pagamento=None
 ):
     conexao = conectar()
 
@@ -297,15 +318,18 @@ def cadastrar_pedido(
             valor_marmita,
             taxa_entrega,
             status_pagamento,
+            forma_pagamento,
             data
         )
-        VALUES (?, ?, ?, ?, ?, 'pendente', DATE('now', 'localtime'))
+        VALUES (?, ?, ?, ?, ?, ?, ?, DATE('now', 'localtime'))
     """, (
         cliente_id,
         endereco_id,
         endereco_entrega,
         valor_marmita,
-        taxa_entrega
+        taxa_entrega,
+        status_pagamento,
+        forma_pagamento
     ))
 
     pedido_id = cursor.lastrowid
@@ -492,6 +516,7 @@ def consultar_pedidos():
     resultados = conexao.execute("""
         SELECT
             pedidos.id,
+            pedidos.cliente_id,
             clientes.nome,
             pedidos.endereco_entrega,
             pedidos.valor_marmita,
@@ -499,28 +524,31 @@ def consultar_pedidos():
             pedidos.status_pagamento,
             pedidos.forma_pagamento,
             pedidos.valor_recebido,
-            pedidos.troco
+            pedidos.troco,
+            pedidos.pagamento_confirmado_por,
+            pedidos.pagamento_confirmado_em,
+            pedidos.data
         FROM pedidos
         INNER JOIN clientes
             ON pedidos.cliente_id = clientes.id
-        ORDER BY pedidos.id
+        ORDER BY pedidos.id DESC
     """).fetchall()
 
-    for pedido in resultados:
-        total = pedido["valor_marmita"] + pedido["taxa_entrega"]
+    pedidos = []
 
-        print(
-            "Pedido:", pedido["id"],
-            "| Cliente:", pedido["nome"],
-            "| Endereço:", pedido["endereco_entrega"],
-            "| Total: R$", total,
-            "| Situação:", pedido["status_pagamento"],
-            "| Pagamento:", pedido["forma_pagamento"],
-            "| Recebido: R$", pedido["valor_recebido"],
-            "| Troco: R$", pedido["troco"]
+    for pedido in resultados:
+        item = dict(pedido)
+        item["total"] = (
+            item["valor_marmita"] + item["taxa_entrega"]
         )
+        pedidos.append(item)
 
     conexao.close()
+
+    return pedidos
+
+
+
 
 
 def consultar_entregas_motoboy():
@@ -528,33 +556,36 @@ def consultar_entregas_motoboy():
 
     resultados = conexao.execute("""
         SELECT
-            id,
-            endereco_entrega,
-            valor_marmita,
-            taxa_entrega,
-            status_pagamento
+            pedidos.id,
+            clientes.nome,
+            pedidos.endereco_entrega,
+            pedidos.valor_marmita,
+            pedidos.taxa_entrega,
+            pedidos.status_pagamento,
+            pedidos.valor_recebido,
+            pedidos.troco,
+            pedidos.pagamento_confirmado_por
         FROM pedidos
-        ORDER BY id
+        INNER JOIN clientes
+            ON pedidos.cliente_id = clientes.id
+        ORDER BY pedidos.id
     """).fetchall()
 
+    entregas = []
+
     for pedido in resultados:
-        total = pedido["valor_marmita"] + pedido["taxa_entrega"]
+        item = dict(pedido)
 
-        if pedido["status_pagamento"] == "pago":
-            situacao = "JA PAGO - NAO COBRAR"
-        else:
-            situacao = "PENDENTE - COBRAR"
-
-        print(
-            "Pedido:", pedido["id"],
-            "| Endereço:", pedido["endereco_entrega"],
-            "| Marmita: R$", pedido["valor_marmita"],
-            "| Entrega: R$", pedido["taxa_entrega"],
-            "| Total: R$", total,
-            "|", situacao
+        item["total"] = (
+            item["valor_marmita"] + item["taxa_entrega"]
         )
 
+        entregas.append(item)
+
     conexao.close()
+
+    return entregas
+
 
 def consultar_cliente_por_id(cliente_id):
     conexao = conectar()
@@ -598,6 +629,48 @@ def atualizar_endereco(endereco_id, apelido, endereco, complemento, referencia):
     conexao.close()
 
     return resultado.rowcount
+
+
+def confirmar_pagamento_antecipado(pedido_id, forma_pagamento, usuario):
+    formas_validas = ("dinheiro", "pix", "cartao")
+
+    if forma_pagamento not in formas_validas:
+        return "Forma de pagamento inválida."
+
+    conexao = conectar()
+
+    try:
+        pedido = conexao.execute("""
+            SELECT valor_marmita, taxa_entrega, status_pagamento
+            FROM pedidos
+            WHERE id = ?
+        """, (pedido_id,)).fetchone()
+
+        if pedido is None:
+            return "Pedido não encontrado."
+
+        if pedido["status_pagamento"] == "pago":
+            return "Este pedido já está pago."
+
+        total = pedido["valor_marmita"] + pedido["taxa_entrega"]
+
+        conexao.execute("""
+            UPDATE pedidos
+            SET status_pagamento = 'pago',
+                forma_pagamento = ?,
+                valor_recebido = ?,
+                troco = 0,
+                pagamento_confirmado_por = ?,
+                pagamento_confirmado_em = DATETIME('now', 'localtime')
+            WHERE id = ?
+              AND status_pagamento = 'pendente'
+        """, (forma_pagamento, total, usuario, pedido_id))
+
+        conexao.commit()
+        return "Pagamento antecipado confirmado com sucesso!"
+
+    finally:
+        conexao.close()
 
 
 if __name__ == "__main__":

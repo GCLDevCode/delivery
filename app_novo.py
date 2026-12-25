@@ -24,7 +24,12 @@ from database_novo import (
     atualizar_cliente,
     consultar_cliente_por_id,
     consultar_endereco_por_id,
-    atualizar_endereco
+    atualizar_endereco,
+    cadastrar_pedido,
+    consultar_pedidos,
+    consultar_entregas_motoboy,
+    registrar_pagamento,
+    confirmar_pagamento_antecipado
 )
 
 
@@ -264,6 +269,176 @@ def editar_endereco(endereco_id):
         endereco=endereco_atual,
         mensagem=mensagem
     )
+
+@app.route("/pedidos/novo", methods=["GET", "POST"])
+@login_obrigatorio
+@permissao_obrigatoria("pedidos")
+def novo_pedido():
+
+    clientes = consultar_clientes()
+    mensagem = None
+
+    if request.method == "POST":
+
+        try:
+            cliente_id = int(request.form.get("cliente_id"))
+            endereco_id = int(request.form.get("endereco_id"))
+            valor_marmita = float(
+                request.form.get("valor_marmita", "").replace(",", ".")
+            )
+            taxa_entrega = float(
+                request.form.get("taxa_entrega", "").replace(",", ".")
+            )
+        except (ValueError, TypeError):
+            abort(400)
+
+        cliente = consultar_cliente_por_id(cliente_id)
+        endereco = consultar_endereco_por_id(endereco_id)
+
+        if not cliente or not endereco:
+            abort(400)
+
+        if endereco["cliente_id"] != cliente_id:
+            abort(400)
+
+        if valor_marmita < 0 or taxa_entrega < 0:
+            mensagem = "Os valores não podem ser negativos."
+
+        else:
+            status_pagamento = request.form.get("status_pagamento")
+            forma_pagamento = None
+
+            if status_pagamento == "pago":
+                forma_pagamento = request.form.get("forma_pagamento")
+
+                if forma_pagamento not in ("dinheiro", "pix", "cartao"):
+                    mensagem = "Selecione a forma de pagamento."
+
+            elif status_pagamento == "pendente":
+                # Pedido pendente não possui pagamento confirmado.
+                forma_pagamento = None
+
+            else:
+                mensagem = "Situação de pagamento inválida."
+
+            if not mensagem:
+                endereco_entrega = endereco["endereco"]
+
+                if endereco["complemento"]:
+                    endereco_entrega += " - " + endereco["complemento"]
+
+                if endereco["referencia"]:
+                    endereco_entrega += " - Referência: " + endereco["referencia"]
+
+                cadastrar_pedido(
+                    cliente_id,
+                    endereco_id,
+                    endereco_entrega,
+                    valor_marmita,
+                    taxa_entrega,
+                    status_pagamento,
+                    forma_pagamento
+                )
+
+                return redirect(url_for("listar_pedidos"))
+
+    return render_template(
+        "pedido_novo.html",
+        clientes=clientes,
+        mensagem=mensagem
+    )
+
+
+@app.route("/pedidos")
+@login_obrigatorio
+@permissao_obrigatoria("pedidos")
+def listar_pedidos():
+
+    pedidos = consultar_pedidos()
+
+    return render_template(
+        "pedidos_lista.html",
+        pedidos=pedidos
+    )
+
+
+@app.route("/pedidos/<int:pedido_id>/confirmar-pagamento", methods=["POST"])
+@login_obrigatorio
+@permissao_obrigatoria("pedidos")
+def confirmar_pagamento(pedido_id):
+
+    forma_pagamento = request.form.get("forma_pagamento", "")
+
+    resultado = confirmar_pagamento_antecipado(
+        pedido_id,
+        forma_pagamento,
+        session.get("usuario")
+    )
+
+    if resultado == "Pagamento antecipado confirmado com sucesso!":
+        return redirect(url_for("listar_pedidos"))
+
+    pedidos = consultar_pedidos()
+
+    return render_template(
+        "pedidos_lista.html",
+        pedidos=pedidos,
+        mensagem=resultado
+    )
+
+
+@app.route("/entregas")
+@login_obrigatorio
+@permissao_obrigatoria("entregas")
+def listar_entregas():
+
+    entregas = consultar_entregas_motoboy()
+
+    return render_template(
+        "entregas_motoboy.html",
+        entregas=entregas,
+        mensagem=None
+    )
+
+
+@app.route("/entregas/<int:pedido_id>/pagamento", methods=["POST"])
+@login_obrigatorio
+@permissao_obrigatoria("entregas")
+def pagar_entrega(pedido_id):
+
+    codigo = request.form.get("codigo", "").upper()
+    valor_entregue = None
+
+    if codigo == "D":
+        try:
+            valor_entregue = float(
+                request.form.get("valor_entregue", "").replace(",", ".")
+            )
+        except (ValueError, TypeError):
+            entregas = consultar_entregas_motoboy()
+            return render_template(
+                "entregas_motoboy.html",
+                entregas=entregas,
+                mensagem="Informe um valor válido recebido em dinheiro."
+            )
+
+    resultado = registrar_pagamento(
+        pedido_id,
+        codigo,
+        valor_entregue
+    )
+
+    if resultado == "Pagamento registrado com sucesso!":
+        return redirect(url_for("listar_entregas"))
+
+    entregas = consultar_entregas_motoboy()
+
+    return render_template(
+        "entregas_motoboy.html",
+        entregas=entregas,
+        mensagem=resultado
+    )
+
 
 @app.route("/logout")
 def logout():

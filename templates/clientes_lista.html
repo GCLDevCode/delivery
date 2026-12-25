@@ -1,80 +1,173 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Clientes - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>Clientes cadastrados</h1>
+<div class="container">
 
-    <p><a href="{{ url_for('inicio') }}">Voltar ao painel</a></p>
-    <p><a href="{{ url_for('novo_cliente') }}">Cadastrar novo cliente</a></p>
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+        <h1>Clientes cadastrados</h1>
 
+        <a href="{{ url_for('inicio') }}" class="botao botao-secundario">
+            Voltar ao painel
+        </a>
+    </header>
+
+    <!-- CADASTRAR CLIENTE -->
+    <p>
+        <a href="{{ url_for('novo_cliente') }}" class="botao">
+            + Cadastrar novo cliente
+        </a>
+    </p>
+
+    <!-- PESQUISA DE CLIENTES -->
+    <section class="clientes-pesquisa">
+
+        <label for="pesquisaCliente">
+        Buscar cliente por nome ou telefone
+        </label>
+
+        <input
+        type="search"
+        id="pesquisaCliente"
+        placeholder="Digite o nome ou número do telefone..."
+        autocomplete="off"
+        >
+
+        <p id="resultadoPesquisa" class="pesquisa-contador">
+        {{ clientes|length }} cliente(s) cadastrado(s)
+        </p>
+
+    </section>
+
+    <!-- LISTAGEM -->
     {% if clientes %}
 
-        {% for cliente in clientes %}
+        <div class="clientes-lista" id="listaClientes">
 
-            <section>
-                <h2>{{ cliente.nome }}</h2>
+            {% for cliente in clientes %}
 
-                <p>
-                    Telefone: {{ cliente.telefone or "Não informado" }}
-                </p>
+                <section
+                    class="cliente-card"
+                    data-nome="{{ cliente.nome|lower }}"
+                    data-telefone="{{ cliente.telefone or '' }}"
+                >
 
-                <p>
-                    Quantidade de pedidos: {{ cliente.quantidade_pedidos }}
-                </p>
+                    <!-- INFORMAÇÕES DO CLIENTE -->
+                    <div class="cliente-cabecalho">
 
-                <p>
-                    <a href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}">
-                        Editar cliente
-                    </a>
-                    |
-                    <a href="{{ url_for('novo_endereco', cliente_id=cliente.id) }}">
-                        Adicionar endereço
-                    </a>
-                </p>
+                        <div>
+                            <h2>{{ cliente.nome }}</h2>
 
-                <h3>Endereços:</h3>
+                            <p class="cliente-telefone">
+                                ☎ {{ cliente.telefone or "Telefone não informado" }}
+                            </p>
+                        </div>
 
-                {% if cliente.enderecos %}
-                    <ul>
-                        {% for endereco in cliente.enderecos %}
-                            <li>
-                                <strong>{{ endereco.apelido or "Endereço" }}</strong>
-                                - {{ endereco.endereco }}
+                        <span class="cliente-pedidos">
+                            {{ cliente.quantidade_pedidos }}
+                            {% if cliente.quantidade_pedidos == 1 %}
+                                pedido
+                            {% else %}
+                                pedidos
+                            {% endif %}
+                        </span>
 
-                                {% if endereco.complemento %}
-                                    | {{ endereco.complemento }}
-                                {% endif %}
+                    </div>
 
-                                {% if endereco.referencia %}
-                                    | Referência: {{ endereco.referencia }}
-                                {% endif %}
+                    <!-- AÇÕES DO CLIENTE -->
+                    <div class="cliente-acoes">
 
-                                |
-                                <a href="{{ url_for('editar_endereco', endereco_id=endereco.id) }}">
-                                    Editar endereço
-                                </a>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <p>Nenhum endereço cadastrado.</p>
-                {% endif %}
+                        <a href="{{ url_for('editar_cliente', cliente_id=cliente.id) }}"
+                           class="botao botao-secundario">
+                            Editar cliente
+                        </a>
 
-            </section>
+                        <a href="{{ url_for('novo_endereco', cliente_id=cliente.id) }}"
+                           class="botao">
+                            + Adicionar endereço
+                        </a>
 
-            <hr>
+                    </div>
 
-        {% endfor %}
+                    <!-- ENDEREÇOS -->
+                    <div class="cliente-enderecos">
+
+                        <h3>Endereços cadastrados</h3>
+
+                        {% if cliente.enderecos %}
+
+                            {% for endereco in cliente.enderecos %}
+
+                                <div class="endereco-card">
+
+                                    <strong>
+                                        {{ endereco.apelido or "Endereço" }}
+                                    </strong>
+
+                                    <p>{{ endereco.endereco }}</p>
+
+                                    {% if endereco.complemento %}
+                                        <p>
+                                            <strong>Complemento:</strong>
+                                            {{ endereco.complemento }}
+                                        </p>
+                                    {% endif %}
+
+                                    {% if endereco.referencia %}
+                                        <p>
+                                            <strong>Referência:</strong>
+                                            {{ endereco.referencia }}
+                                        </p>
+                                    {% endif %}
+
+                                    <a href="{{ url_for('editar_endereco', endereco_id=endereco.id) }}"
+                                       class="link-editar">
+                                        Editar endereço
+                                    </a>
+
+                                </div>
+
+                            {% endfor %}
+
+                        {% else %}
+
+                            <p class="sem-endereco">
+                                Nenhum endereço cadastrado.
+                            </p>
+
+                        {% endif %}
+
+                    </div>
+
+                </section>
+
+            {% endfor %}
+
+        </div>
 
     {% else %}
-        <p>Nenhum cliente cadastrado.</p>
+
+        <div class="cartao clientes-vazio">
+            <h3>Nenhum cliente cadastrado</h3>
+            <p>Cadastre seu primeiro cliente para começar.</p>
+        </div>
+
     {% endif %}
+
+</div>
+
+<script src="{{ url_for('static', filename='js/clientes.js') }}"></script>
 
 </body>
 </html>

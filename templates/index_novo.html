@@ -1,49 +1,149 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tempero Caseiro</title>
+
+    <title>Painel - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>Tempero Caseiro</h1>
+<div class="container">
 
-    <p>Olá, {{ session["nome"] }}!</p>
-    <p>Perfil: {{ session["perfil"] }}</p>
+    <!-- CABEÇALHO -->
+    <header class="painel-cabecalho">
 
-    <a href="{{ url_for('logout') }}">Sair</a>
+        <div>
+            <h1>Tempero Caseiro</h1>
+            <p>Sistema de gerenciamento de pedidos</p>
+        </div>
 
+        <a href="{{ url_for('logout') }}" class="botao botao-perigo">
+            Sair
+        </a>
+
+    </header>
+
+    <!-- BOAS-VINDAS -->
+    <section class="painel-boas-vindas">
+
+        <h2>Olá, {{ session["nome"] }}!</h2>
+
+        <p>
+            Perfil:
+            <strong>
+                {% if session["perfil"] == "proprietario" %}
+                    Proprietário
+                {% elif session["perfil"] == "atendente" %}
+                    Atendente
+                {% elif session["perfil"] == "motoboy" %}
+                    Motoboy
+                {% endif %}
+            </strong>
+        </p>
+
+    </section>
+
+
+    <!-- PAINEL DO PROPRIETÁRIO -->
     {% if session["perfil"] == "proprietario" %}
 
-        <h2>Painel do Proprietário</h2>
-        <ul>
-            <li><a href="{{ url_for('listar_clientes') }}">Clientes</a></li>
-            <li>Pedidos (em desenvolvimento)</li>
-            <li>Entregas (em desenvolvimento)</li>
-            <li>Financeiro (em desenvolvimento)</li>
-            <li>Gerenciar usuários (em desenvolvimento)</li>
-        </ul>
+        <h2 class="painel-titulo">Painel do Proprietário</h2>
 
+        <div class="painel-grid">
+
+            <a href="{{ url_for('listar_clientes') }}" class="painel-card">
+                <span class="painel-icone">👥</span>
+                <h3>Clientes</h3>
+                <p>Cadastrar e consultar clientes e endereços.</p>
+            </a>
+
+            <a href="{{ url_for('listar_pedidos') }}" class="painel-card">
+                <span class="painel-icone">📋</span>
+                <h3>Pedidos</h3>
+                <p>Gerenciar pedidos e confirmar pagamentos.</p>
+            </a>
+
+            <div class="painel-card painel-indisponivel">
+                <span class="painel-icone">🛵</span>
+                <h3>Entregas</h3>
+                <p>Área de entregas em desenvolvimento.</p>
+                <span class="painel-aviso">Em breve</span>
+            </div>
+
+            <div class="painel-card painel-indisponivel">
+                <span class="painel-icone">💰</span>
+                <h3>Financeiro</h3>
+                <p>Controle financeiro e fechamento diário.</p>
+                <span class="painel-aviso">Em breve</span>
+            </div>
+
+            <div class="painel-card painel-indisponivel">
+                <span class="painel-icone">🔐</span>
+                <h3>Usuários</h3>
+                <p>Gerenciar acessos e permissões.</p>
+                <span class="painel-aviso">Em breve</span>
+            </div>
+
+        </div>
+
+
+    <!-- PAINEL DO ATENDENTE -->
     {% elif session["perfil"] == "atendente" %}
 
-        <h2>Painel do Atendente</h2>
-        <ul>
-            <li><a href="{{ url_for('listar_clientes') }}">Clientes</a></li>
-            <li>Pedidos (em desenvolvimento)</li>
-            <li>Entregas (em desenvolvimento)</li>
-        </ul>
+        <h2 class="painel-titulo">Painel do Atendente</h2>
 
+        <div class="painel-grid">
+
+            <a href="{{ url_for('listar_clientes') }}" class="painel-card">
+                <span class="painel-icone">👥</span>
+                <h3>Clientes</h3>
+                <p>Cadastrar e consultar clientes e endereços.</p>
+            </a>
+
+            <a href="{{ url_for('listar_pedidos') }}" class="painel-card">
+                <span class="painel-icone">📋</span>
+                <h3>Pedidos</h3>
+                <p>Cadastrar pedidos e confirmar pagamentos.</p>
+            </a>
+
+            <div class="painel-card painel-indisponivel">
+                <span class="painel-icone">🛵</span>
+                <h3>Entregas</h3>
+                <p>Área de entregas em desenvolvimento.</p>
+                <span class="painel-aviso">Em breve</span>
+            </div>
+
+        </div>
+
+
+    <!-- PAINEL DO MOTOBOY -->
     {% elif session["perfil"] == "motoboy" %}
 
-        <h2>Painel do Motoboy</h2>
-        <ul>
-            <li>Minhas entregas (em desenvolvimento)</li>
-            <li>Registrar pagamentos (em desenvolvimento)</li>
-        </ul>
+        <h2 class="painel-titulo">Painel do Motoboy</h2>
+
+        <div class="painel-grid">
+
+            <a href="{{ url_for('listar_entregas') }}" class="painel-card">
+                <span class="painel-icone">🛵</span>
+                <h3>Minhas entregas</h3>
+                <p>Consultar entregas e registrar recebimentos.</p>
+            </a>
+
+        </div>
 
     {% endif %}
+
+    <footer class="painel-rodape">
+        Tempero Caseiro - Sistema de gerenciamento
+    </footer>
+
+</div>
 
 </body>
 </html>

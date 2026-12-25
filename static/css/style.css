@@ -1,48 +1,1323 @@
+
+/* ============================================================
+   SISTEMA TEMPERO CASEIRO
+   Arquivo: static/css/style.css
+
+   OBJETIVO:
+   Centralizar toda a aparência visual do sistema.
+
+   ÍNDICE:
+   01. Cores e variáveis
+   02. Configurações gerais
+   03. Títulos e cabeçalhos
+   04. Botões
+   05. Formulários
+   06. Cartões
+   07. Pedidos
+   08. Status e mensagens
+   09. Pagamentos e confirmações
+   10. Responsividade
+
+   MANUTENÇÃO:
+   Antes de criar uma nova regra, procure se já existe
+   uma classe que possa ser reutilizada.
+   ============================================================ */
+
+
+/* ============================================================
+   01. CORES E VARIÁVEIS
+
+   Para mudar as cores do sistema, altere somente esta seção.
+   ============================================================ */
+
+:root {
+    --cor-principal: #15803d;
+    --cor-principal-hover: #166534;
+
+    --cor-secundaria: #2563eb;
+
+    --cor-sucesso: #16a34a;
+    --cor-sucesso-fundo: #dcfce7;
+
+    --cor-perigo: #dc2626;
+    --cor-perigo-fundo: #fee2e2;
+
+    --cor-alerta: #d97706;
+    --cor-alerta-fundo: #fff7ed;
+
+    --cor-fundo: #f3f4f6;
+    --cor-superficie: #ffffff;
+
+    --cor-texto: #333333;
+    --cor-texto-secundario: #777777;
+
+    --cor-borda: #e5e7eb;
+
+    --raio-pequeno: 6px;
+    --raio-medio: 10px;
+    --raio-grande: 14px;
+
+    --sombra-padrao: 0 2px 8px rgba(0, 0, 0, 0.07);
+}
+
+
+/* ============================================================
+   02. CONFIGURAÇÕES GERAIS
+
+   Controla o padrão básico de todas as páginas.
+   ============================================================ */
+
+* {
+    box-sizing: border-box;
+}
+
 body {
-  font-family: Arial, sans-serif;
-  max-width: 480px;
-  margin: 0 auto;
-  padding: 16px;
+    margin: 0;
+    padding: 20px;
+    background: var(--cor-fundo);
+    color: var(--cor-texto);
+    font-family: Arial, sans-serif;
+    line-height: 1.5;
+}
+
+.container {
+    width: 100%;
+    max-width: 1100px;
+    margin: 0 auto;
+}
+
+a {
+    color: var(--cor-principal);
+}
+
+
+/* ============================================================
+   03. TÍTULOS E CABEÇALHOS
+
+   Altere aqui a aparência dos títulos e cabeçalhos.
+   ============================================================ */
+
+h1, h2, h3 {
+    color: var(--cor-texto);
+}
+
+h1 {
+    font-size: 28px;
+}
+
+h2 {
+    font-size: 21px;
+}
+
+.cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 24px;
+}
+
+
+/* ============================================================
+   04. BOTÕES
+
+   Classes disponíveis:
+   .botao
+   .botao-secundario
+   .botao-perigo
+   .botao-confirmar
+
+   Para mudar o padrão dos botões, altere esta seção.
+   ============================================================ */
+
+.botao {
+    display: inline-block;
+    padding: 12px 16px;
+    border: none;
+    border-radius: var(--raio-medio);
+    background: var(--cor-principal);
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.botao:hover {
+    background: var(--cor-principal-hover);
+    color: white;
+}
+
+.botao-secundario {
+    background: #555555;
+}
+
+.botao-secundario:hover {
+    background: #333333;
+}
+
+.botao-perigo {
+    background: var(--cor-perigo);
+}
+
+.botao-perigo:hover {
+    background: #b91c1c;
+}
+
+.botao-confirmar {
+    width: 100%;
+    padding: 13px;
+    border: none;
+    border-radius: var(--raio-medio);
+    background: var(--cor-sucesso);
+    color: white;
+    font-size: 15px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background 0.2s;
+}
+
+.botao-confirmar:hover {
+    background: var(--cor-principal-hover);
+}
+
+
+/* ============================================================
+   05. FORMULÁRIOS
+
+   Define a aparência de campos, seleções e áreas de texto.
+   ============================================================ */
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 12px;
+    margin-bottom: 12px;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-pequeno);
+    font-size: 15px;
+    background: var(--cor-superficie);
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--cor-principal);
+    border-color: var(--cor-principal);
 }
 
 label {
-  display: block;
-  margin-bottom: 5px;
-  font-size: 14px;
-  font-weight: bold;
+    display: block;
+    margin-bottom: 7px;
+    font-weight: bold;
 }
 
-input, select, button {
-  display: block;
-  width: 100%;
-  padding: 12px;
-  margin-bottom: 10px;
-  font-size: 16px;
-  box-sizing: border-box;
+
+/* ============================================================
+   06. CARTÕES
+
+   Componente reutilizável para clientes, pedidos e painéis.
+   ============================================================ */
+
+.cartao {
+    padding: 20px;
+    margin-bottom: 18px;
+    background: var(--cor-superficie);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-padrao);
 }
 
-button {
-  background-color: #2e7d32;
-  color: white;
-  border: none;
-  border-radius: 6px;
+
+/* ============================================================
+   07. PEDIDOS
+
+   Controla os cartões individuais da lista de pedidos.
+
+   .pedido          = cartão do pedido
+   .pedido.pago     = pedido com pagamento confirmado
+   .pedido.pendente = pedido aguardando pagamento
+   ============================================================ */
+
+.pedido {
+    padding: 22px;
+    margin-bottom: 18px;
+    background: var(--cor-superficie);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-padrao);
+    border-left: 6px solid #9ca3af;
 }
 
-#total {
-  font-size: 20px;
-  font-weight: bold;
+.pedido.pago {
+    border-left-color: var(--cor-sucesso);
 }
 
-li button {
-  display: inline;
-  width: auto;
-  padding: 6px 10px;
-  margin: 0 0 0 8px;
-  font-size: 14px;
-  background-color: #c62828;
+.pedido.pendente {
+    border-left-color: var(--cor-perigo);
 }
 
-.erro {
-  color: #c62828;
-  font-weight: bold;
+/* Cabeçalho interno do cartão do pedido. */
+
+.pedido-topo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.pedido-topo h2 {
+    margin: 0;
+}
+
+/* Informações de cliente, endereço e valores. */
+
+.informacoes-pedido p {
+    margin: 10px 0;
+    overflow-wrap: anywhere;
+}
+
+/* Valor total do pedido. */
+
+.pedido-total {
+    padding-top: 14px;
+    margin-top: 14px !important;
+    border-top: 1px solid var(--cor-borda);
+    font-size: 19px;
+    font-weight: bold;
+    color: #111827;
+}
+
+/* Data de cadastro do pedido. */
+
+.data-pedido {
+    margin-top: 18px;
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+}
+
+
+/* ============================================================
+   08. STATUS E MENSAGENS
+
+   Identificação visual de pagamentos e avisos do sistema.
+   ============================================================ */
+
+.status {
+    display: inline-block;
+    padding: 7px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.status-pago {
+    color: #166534;
+    background: var(--cor-sucesso-fundo);
+}
+
+.status-pendente {
+    color: #991b1b;
+    background: var(--cor-perigo-fundo);
+}
+
+.mensagem {
+    padding: 14px;
+    margin-bottom: 20px;
+    border-radius: var(--raio-medio);
+    background: #dbeafe;
+    color: #1e40af;
+}
+
+
+/* ============================================================
+   09. PAGAMENTOS E CONFIRMAÇÕES
+
+   .pagamento   = informações de pagamento já confirmado
+   .confirmacao = formulário para confirmar pagamento pendente
+
+   Altere aqui as cores e espaçamentos dessas áreas.
+   ============================================================ */
+
+/* Área de pagamento confirmado. */
+
+.pagamento {
+    padding: 16px;
+    margin-top: 15px;
+    border-radius: var(--raio-medio);
+    background: #f0fdf4;
+    border: 1px solid #bbf7d0;
+}
+
+.pagamento strong {
+    color: #166534;
+}
+
+.pagamento p {
+    margin: 9px 0;
+    overflow-wrap: anywhere;
+}
+
+/* Área de confirmação de pagamento pendente. */
+
+.confirmacao {
+    padding: 16px;
+    margin-top: 15px;
+    border-radius: var(--raio-medio);
+    background: var(--cor-alerta-fundo);
+    border: 1px solid #fed7aa;
+}
+
+.confirmacao > strong {
+    color: #9a3412;
+    display: block;
+    margin-bottom: 8px;
+}
+
+.confirmacao p {
+    margin: 8px 0 14px;
+}
+
+.confirmacao label {
+    margin-top: 12px;
+}
+
+
+/* ============================================================
+   10. RESPONSIVIDADE
+
+   Ajustes para celulares e telas menores.
+   Sempre confira esta seção ao criar componentes novos.
+   ============================================================ */
+
+@media (max-width: 600px) {
+
+    body {
+        padding: 14px;
+    }
+
+    .container {
+        width: 100%;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    .cabecalho {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .botao {
+        text-align: center;
+    }
+
+    .pedido {
+        padding: 16px;
+    }
+
+    .pedido-topo {
+        align-items: flex-start;
+    }
+
+    .confirmacao,
+    .pagamento {
+        padding: 13px;
+    }
+}
+
+
+/* ============================================================
+   11. PAINEL INICIAL / DASHBOARD
+
+   Controla a aparência da página inicial do sistema.
+
+   .painel-cabecalho    = cabeçalho e botão sair
+   .painel-boas-vindas = identificação do usuário
+   .painel-grid         = organização dos cartões
+   .painel-card         = atalhos de navegação
+   .painel-indisponivel = funcionalidades em desenvolvimento
+   ============================================================ */
+
+/* Cabeçalho principal do painel. */
+
+.painel-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 15px;
+    padding: 22px;
+    background: var(--cor-superficie);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-padrao);
+}
+
+.painel-cabecalho h1 {
+    margin: 0;
+    color: var(--cor-principal);
+}
+
+.painel-cabecalho p {
+    margin-bottom: 0;
+    color: var(--cor-texto-secundario);
+}
+
+/* Botão de sair. */
+
+.painel-cabecalho .botao-perigo {
+    color: white;
+    background: var(--cor-perigo);
+}
+
+/* Área de boas-vindas e identificação do usuário. */
+
+.painel-boas-vindas {
+    margin: 24px 0;
+    padding: 20px;
+    background: var(--cor-sucesso-fundo);
+    border-radius: var(--raio-grande);
+    border-left: 5px solid var(--cor-principal);
+}
+
+.painel-boas-vindas h2 {
+    margin-top: 0;
+}
+
+.painel-boas-vindas p {
+    margin-bottom: 0;
+}
+
+/* Título da área de cada perfil. */
+
+.painel-titulo {
+    margin: 28px 0 18px;
+}
+
+/* Grade de cartões de navegação. */
+
+.painel-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+}
+
+/* Cartões de acesso às funcionalidades. */
+
+.painel-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    min-height: 190px;
+    padding: 22px;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-padrao);
+    text-decoration: none;
+    color: var(--cor-texto);
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.painel-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.10);
+}
+
+.painel-card h3 {
+    margin: 12px 0 5px;
+}
+
+.painel-card p {
+    margin: 0;
+    color: var(--cor-texto-secundario);
+    font-size: 14px;
+}
+
+.painel-icone {
+    font-size: 32px;
+}
+
+/* Cartões de funcionalidades ainda não disponíveis. */
+
+.painel-indisponivel {
+    background: #f9fafb;
+    cursor: default;
+    box-shadow: none;
+}
+
+.painel-indisponivel:hover {
+    transform: none;
+    box-shadow: none;
+}
+
+.painel-aviso {
+    margin-top: auto;
+    padding-top: 14px;
+    color: var(--cor-alerta);
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* Rodapé do painel. */
+
+.painel-rodape {
+    margin-top: 35px;
+    padding: 18px 0;
+    text-align: center;
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+}
+
+/* Ajustes para telas menores. */
+
+@media (max-width: 800px) {
+    .painel-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 500px) {
+    .painel-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .painel-card {
+        min-height: 150px;
+    }
+
+    .painel-cabecalho {
+        align-items: flex-start;
+    }
+}
+
+
+/* ============================================================
+   12. LISTAGEM DE CLIENTES
+
+   Controla a aparência da tela de clientes.
+
+   .clientes-lista     = organização dos cartões
+   .cliente-card       = cartão individual do cliente
+   .cliente-cabecalho  = nome, telefone e quantidade de pedidos
+   .cliente-acoes      = botões de edição e cadastro
+   .cliente-enderecos  = área dos endereços
+   .endereco-card      = cartão individual de endereço
+   ============================================================ */
+
+/* Organização geral da lista. */
+
+.clientes-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+/* Cartão principal de cada cliente. */
+
+.cliente-card {
+    padding: 22px;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-padrao);
+}
+
+/* Cabeçalho com dados principais. */
+
+.cliente-cabecalho {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+
+.cliente-cabecalho h2 {
+    margin: 0;
+}
+
+.cliente-telefone {
+    color: var(--cor-texto-secundario);
+    margin-bottom: 0;
+}
+
+/* Quantidade de pedidos do cliente. */
+
+.cliente-pedidos {
+    padding: 8px 12px;
+    border-radius: 20px;
+    background: var(--cor-sucesso-fundo);
+    color: #166534;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+/* Botões de ações do cliente. */
+
+.cliente-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin: 20px 0;
+}
+
+/* Área de endereços. */
+
+.cliente-enderecos {
+    padding-top: 15px;
+    border-top: 1px solid var(--cor-borda);
+}
+
+.cliente-enderecos h3 {
+    margin-top: 0;
+    margin-bottom: 14px;
+}
+
+/* Cartão individual de endereço. */
+
+.endereco-card {
+    padding: 15px;
+    margin-bottom: 12px;
+    background: #f9fafb;
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-medio);
+    overflow-wrap: anywhere;
+}
+
+.endereco-card p {
+    margin: 8px 0;
+}
+
+.link-editar {
+    display: inline-block;
+    margin-top: 5px;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+/* Mensagem quando o cliente não possui endereço. */
+
+.sem-endereco {
+    color: var(--cor-texto-secundario);
+    font-style: italic;
+}
+
+/* Estado vazio da listagem. */
+
+.clientes-vazio {
+    text-align: center;
+}
+
+/* Ajustes para celulares. */
+
+@media (max-width: 600px) {
+
+    .cliente-card {
+        padding: 16px;
+    }
+
+    .cliente-cabecalho {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .cliente-acoes {
+        flex-direction: column;
+    }
+
+    .cliente-acoes .botao {
+        width: 100%;
+        text-align: center;
+    }
+
+    .endereco-card {
+        padding: 12px;
+    }
+}
+
+/* ============================================================
+   13. PESQUISA DE CLIENTES
+
+   Controla a barra de pesquisa e os resultados da busca.
+
+   .clientes-pesquisa = área da pesquisa
+   .pesquisa-contador = quantidade de resultados encontrados
+   .cliente-oculto     = cartão ocultado pelo filtro
+   ============================================================ */
+
+.clientes-pesquisa {
+    margin: 22px 0;
+    padding: 20px;
+    background: var(--cor-superficie);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-padrao);
+}
+
+.clientes-pesquisa label {
+    margin-bottom: 10px;
+}
+
+.clientes-pesquisa input {
+    margin-bottom: 0;
+}
+
+.pesquisa-contador {
+    margin: 10px 0 0;
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+}
+
+.cliente-oculto {
+    display: none;
+}
+
+
+/* ============================================================
+   14. FORMULÁRIO DE CADASTRO DE CLIENTES
+
+   Controla a aparência da tela de cadastro.
+
+   .formulario-cliente = formulário completo
+   .formulario-secao   = agrupamento de campos
+   .formulario-titulo  = título de cada agrupamento
+   .formulario-acoes   = botões de ação
+   ============================================================ */
+
+/* Formulário principal. */
+
+.formulario-cliente {
+    max-width: 750px;
+    margin: 20px auto;
+}
+
+/* Cartões que agrupam os campos. */
+
+.formulario-secao {
+    padding: 24px;
+    margin-bottom: 20px;
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-padrao);
+}
+
+/* Títulos das seções do formulário. */
+
+.formulario-titulo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 22px;
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.formulario-titulo > span {
+    font-size: 28px;
+}
+
+.formulario-titulo h2 {
+    margin: 0;
+}
+
+.formulario-titulo p {
+    margin: 4px 0 0;
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+}
+
+/* Textos auxiliares dos campos. */
+
+.formulario-secao small {
+    display: block;
+    margin-top: -7px;
+    margin-bottom: 15px;
+    color: var(--cor-texto-secundario);
+}
+
+/* Área dos botões. */
+
+.formulario-acoes {
+    display: flex;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 20px;
+}
+
+.formulario-acoes .botao {
+    text-align: center;
+}
+
+/* Ajustes para celulares. */
+
+@media (max-width: 600px) {
+
+    .formulario-secao {
+        padding: 17px;
+    }
+
+    .formulario-acoes {
+        flex-direction: column-reverse;
+    }
+
+    .formulario-acoes .botao {
+        width: 100%;
+    }
+}
+
+
+/* ============================================================
+   15. IDENTIFICAÇÃO DO CLIENTE NA TELA DE ENDEREÇOS
+
+   Exibe o cliente ao qual o novo endereço será associado.
+   ============================================================ */
+
+.cliente-endereco-identificacao {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    max-width: 750px;
+    margin: 20px auto;
+
+    padding: 18px 22px;
+
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-left: 5px solid var(--cor-primaria);
+    border-radius: var(--raio-grande);
+
+    box-shadow: var(--sombra-padrao);
+}
+
+.cliente-endereco-identificacao > span {
+    font-size: 28px;
+}
+
+.cliente-endereco-identificacao small {
+    color: var(--cor-texto-secundario);
+    font-size: 12px;
+}
+
+.cliente-endereco-identificacao h2 {
+    margin: 3px 0 0;
+    font-size: 18px;
+}
+
+/* Ajuste para celulares. */
+
+@media (max-width: 600px) {
+
+    .cliente-endereco-identificacao {
+        padding: 15px;
+    }
+}
+
+
+/* ============================================================
+   16. FORMULÁRIO DE PEDIDOS
+
+   Estilos específicos da tela de cadastro de pedidos.
+
+   .pedido-total-preview = resumo visual do valor total
+   .pedido-link-lista    = link para consultar pedidos
+   ============================================================ */
+
+/* Resumo do total do pedido. */
+
+.pedido-total-preview {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    margin-top: 22px;
+    padding: 18px;
+
+    background: var(--cor-fundo);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+}
+
+.pedido-total-preview span {
+    color: var(--cor-texto-secundario);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.pedido-total-preview strong {
+    color: var(--cor-primaria);
+    font-size: 22px;
+}
+
+/* Área da forma de pagamento. */
+
+#areaFormaPagamento {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid var(--cor-borda);
+}
+
+/* Aparência dos campos desabilitados. */
+
+#forma_pagamento:disabled {
+    background: var(--cor-fundo);
+    color: var(--cor-texto-secundario);
+    cursor: not-allowed;
+    opacity: 0.7;
+}
+
+/* Link para consultar pedidos. */
+
+.pedido-link-lista {
+    margin: 24px 0;
+    text-align: center;
+}
+
+/* Ajustes para celulares. */
+
+@media (max-width: 600px) {
+
+    .pedido-total-preview {
+        padding: 15px;
+    }
+
+    .pedido-total-preview strong {
+        font-size: 19px;
+    }
+
+}
+
+
+/* ============================================================
+   17. FILTROS DA LISTA DE PEDIDOS
+
+   .pedidos-filtros         = cartão dos filtros
+   .pedidos-filtros-campos  = organização dos campos
+   .pedidos-contador        = quantidade encontrada
+   .pedidos-sem-resultado   = mensagem de busca vazia
+   ============================================================ */
+
+/* Cartão de filtros. */
+
+.pedidos-filtros {
+    margin: 22px 0;
+    padding: 22px;
+
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+    box-shadow: var(--sombra-padrao);
+}
+
+.pedidos-filtros h2 {
+    margin-top: 0;
+    margin-bottom: 18px;
+    font-size: 18px;
+}
+
+/* Campos lado a lado. */
+
+.pedidos-filtros-campos {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 16px;
+}
+
+.pedidos-filtros-campos input,
+.pedidos-filtros-campos select {
+    width: 100%;
+}
+
+/* Contador de resultados. */
+
+.pedidos-contador {
+    margin: 14px 0 0;
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+}
+
+/* Ocultar pedidos que não correspondem aos filtros. */
+
+.pedido[hidden],
+.pedidos-sem-resultado[hidden] {
+    display: none !important;
+}
+
+/* Mensagem quando nenhum pedido corresponde à busca. */
+
+.pedidos-sem-resultado {
+    margin-top: 20px;
+    text-align: center;
+}
+
+/* Ajustes para celulares. */
+
+@media (max-width: 600px) {
+
+    .pedidos-filtros {
+        padding: 17px;
+    }
+
+    .pedidos-filtros-campos {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+}
+
+
+/* ============================================================
+   18. PAINEL DE ENTREGAS DO MOTOBOY
+
+   .entregas-lista                = lista de entregas
+   .entrega-card                  = cartão individual
+   .entrega-topo                  = identificação e status
+   .entrega-cliente               = dados do cliente
+   .entrega-endereco              = local de entrega
+   .entrega-valores               = valores do pedido
+   .entrega-ja-paga               = aviso de pagamento confirmado
+   .entrega-cobranca              = área de recebimento
+   .entrega-dinheiro              = campo de dinheiro e troco
+   ============================================================ */
+
+/* Lista de entregas. */
+
+.entregas-lista {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+/* Cartão individual. */
+
+.entrega-card {
+    padding: 22px;
+
+    background: var(--cor-superficie);
+    border: 1px solid var(--cor-borda);
+    border-radius: var(--raio-grande);
+
+    box-shadow: var(--sombra-padrao);
+}
+
+/* Cabeçalho da entrega. */
+
+.entrega-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+
+    padding-bottom: 15px;
+    border-bottom: 1px solid var(--cor-borda);
+}
+
+.entrega-topo h2 {
+    margin: 0;
+}
+
+/* Cliente e endereço. */
+
+.entrega-cliente,
+.entrega-endereco {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+
+    margin-top: 20px;
+}
+
+.entrega-cliente > span,
+.entrega-endereco > span {
+    font-size: 24px;
+}
+
+.entrega-cliente small,
+.entrega-endereco small {
+    color: var(--cor-texto-secundario);
+    font-size: 12px;
+}
+
+.entrega-cliente h3 {
+    margin: 3px 0 0;
+    font-size: 18px;
+}
+
+.entrega-endereco p {
+    margin: 4px 0 0;
+    line-height: 1.5;
+}
+
+/* Valores do pedido. */
+
+.entrega-valores {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+
+    margin-top: 22px;
+    padding: 18px;
+
+    background: var(--cor-fundo);
+    border-radius: var(--raio-grande);
+}
+
+.entrega-valores > div {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.entrega-valores span {
+    color: var(--cor-texto-secundario);
+}
+
+.entrega-total {
+    padding-top: 13px;
+    border-top: 1px solid var(--cor-borda);
+}
+
+.entrega-total strong {
+    color: var(--cor-primaria);
+    font-size: 21px;
+}
+
+/* Aviso de pedido já pago. */
+
+.entrega-ja-paga {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+
+    margin-top: 18px;
+    padding: 18px;
+
+    background: #e7f5eb;
+    border: 1px solid #b9dfc3;
+    border-radius: var(--raio-grande);
+
+    color: #176b35;
+}
+
+.entrega-ja-paga > span {
+    font-size: 28px;
+}
+
+.entrega-ja-paga strong {
+    font-size: 17px;
+}
+
+.entrega-ja-paga p {
+    margin: 4px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+/* Área de cobrança. */
+
+.entrega-cobranca {
+    margin-top: 18px;
+    padding: 18px;
+
+    background: #fff5eb;
+    border: 1px solid #f0d2b5;
+    border-radius: var(--raio-grande);
+}
+
+.entrega-alerta strong {
+    color: #a34d0b;
+}
+
+.entrega-alerta p {
+    margin: 5px 0 18px;
+    color: var(--cor-texto-secundario);
+    font-size: 13px;
+}
+
+/* Formulário de pagamento. */
+
+.formulario-pagamento-entrega {
+    margin-top: 12px;
+}
+
+.formulario-pagamento-entrega button {
+    width: 100%;
+    margin-top: 18px;
+}
+
+/* Campo de dinheiro. */
+
+.entrega-dinheiro {
+    margin-top: 15px;
+    padding-top: 15px;
+    border-top: 1px solid #f0d2b5;
+}
+
+.entrega-dinheiro[hidden] {
+    display: none !important;
+}
+
+/* Resumo do troco. */
+
+.entrega-troco {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+
+    margin-top: 12px;
+    padding: 14px;
+
+    background: var(--cor-superficie);
+    border-radius: var(--raio-grande);
+}
+
+.entrega-troco strong {
+    color: var(--cor-primaria);
+    font-size: 18px;
+}
+
+.entrega-troco .troco-insuficiente {
+    color: #c0392b;
+    font-size: 14px;
+}
+
+/* Estado sem entregas. */
+
+.entregas-vazio {
+    padding: 35px 20px;
+    text-align: center;
+}
+
+.entregas-vazio > span {
+    font-size: 38px;
+}
+
+/* Ajustes para celulares. */
+
+@media (max-width: 600px) {
+
+    .entrega-card {
+        padding: 17px;
+    }
+
+    .entrega-cobranca {
+        padding: 15px;
+    }
+
+    .entrega-valores {
+        padding: 15px;
+    }
+
+    .entrega-total strong {
+        font-size: 19px;
+    }
+
 }

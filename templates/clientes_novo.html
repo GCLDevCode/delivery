@@ -1,53 +1,133 @@
 
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Novo Cliente - Tempero Caseiro</title>
+
+    <title>Cadastrar Cliente - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
+
 <body>
 
-    <h1>Cadastrar Cliente</h1>
+<div class="container">
 
-    <p><a href="{{ url_for('inicio') }}">Voltar ao painel</a></p>
+    <!-- CABEÇALHO -->
+    <header class="cabecalho">
+        <h1>Cadastrar cliente</h1>
 
+        <a href="{{ url_for('inicio') }}" class="botao botao-secundario">
+            Voltar ao painel
+        </a>
+    </header>
+
+    <!-- MENSAGEM -->
     {% if mensagem %}
-        <p>{{ mensagem }}</p>
+        <div class="mensagem">
+            {{ mensagem }}
+        </div>
     {% endif %}
 
-    <form method="POST">
+    <!-- FORMULÁRIO -->
+    <form method="POST" class="formulario-cliente">
 
-        <h2>Dados do cliente</h2>
+        <!-- DADOS PESSOAIS -->
+        <section class="formulario-secao">
 
-        <label for="nome">Nome:</label>
-        <input type="text" id="nome" name="nome" required>
+            <div class="formulario-titulo">
+                <span>👤</span>
+                <div>
+                    <h2>Dados do cliente</h2>
+                    <p>Informe os dados pessoais do cliente.</p>
+                </div>
+            </div>
 
-        <label for="telefone">Telefone (opcional):</label>
-        <input type="text" id="telefone" name="telefone">
+            <label for="nome">Nome completo *</label>
+            <input
+                type="text"
+                id="nome"
+                name="nome"
+                placeholder="Digite o nome do cliente"
+                required
+            >
 
-        <h2>Primeiro endereço</h2>
+            <label for="telefone">Telefone</label>
+            <input
+                type="tel"
+                id="telefone"
+                name="telefone"
+                placeholder="Ex.: (22) 99999-9999"
+            >
 
-        <label for="apelido">Apelido:</label>
-        <input
-            type="text"
-            id="apelido"
-            name="apelido"
-            placeholder="Ex.: Casa, Trabalho"
-        >
+            <small>O telefone é opcional.</small>
 
-        <label for="endereco">Endereço:</label>
-        <input type="text" id="endereco" name="endereco" required>
+        </section>
 
-        <label for="complemento">Complemento:</label>
-        <input type="text" id="complemento" name="complemento">
+        <!-- PRIMEIRO ENDEREÇO -->
+        <section class="formulario-secao">
 
-        <label for="referencia">Ponto de referência:</label>
-        <input type="text" id="referencia" name="referencia">
+            <div class="formulario-titulo">
+                <span>📍</span>
+                <div>
+                    <h2>Primeiro endereço</h2>
+                    <p>Informe onde o cliente costuma receber os pedidos.</p>
+                </div>
+            </div>
 
-        <button type="submit">Cadastrar Cliente</button>
+            <label for="apelido">Apelido do endereço</label>
+            <input
+                type="text"
+                id="apelido"
+                name="apelido"
+                placeholder="Ex.: Casa, Trabalho"
+            >
+
+            <label for="endereco">Endereço completo *</label>
+            <input
+                type="text"
+                id="endereco"
+                name="endereco"
+                placeholder="Rua, número e bairro"
+                required
+            >
+
+            <label for="complemento">Complemento</label>
+            <input
+                type="text"
+                id="complemento"
+                name="complemento"
+                placeholder="Ex.: Casa 2, apartamento 101"
+            >
+
+            <label for="referencia">Ponto de referência</label>
+            <input
+                type="text"
+                id="referencia"
+                name="referencia"
+                placeholder="Ex.: Próximo ao mercado"
+            >
+
+        </section>
+
+        <!-- AÇÕES -->
+        <div class="formulario-acoes">
+
+            <a href="{{ url_for('listar_clientes') }}" class="botao botao-secundario">
+                Cancelar
+            </a>
+
+            <button type="submit" class="botao botao-confirmar">
+                Cadastrar cliente
+            </button>
+
+        </div>
 
     </form>
+
+</div>
 
 </body>
 </html>
