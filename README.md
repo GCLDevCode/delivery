@@ -1,6 +1,6 @@
 # Delivery — Tempero Caseiro
 
-Sistema de gestão de pedidos e entregas desenvolvido para uma pensão, com foco na organização dos pedidos, controle financeiro e comunicação entre atendentes, motoboys e proprietário.
+Sistema de gestão de pedidos e entregas desenvolvido para uma pensão, com foco na organização das entregas, controle financeiro e comunicação entre atendentes, motoboys e proprietário.
 
 Projeto desenvolvido por um motoboy que está aprendendo programação e construindo uma solução para um problema real do seu trabalho.
 
@@ -17,6 +17,7 @@ O objetivo deste projeto é digitalizar esse processo e centralizar as informaç
 ## Funcionalidades
 
 ### Versão original
+
 - Registro de entregas.
 - Controle de taxas e diária.
 - Cálculo automático dos valores.
@@ -25,28 +26,37 @@ O objetivo deste projeto é digitalizar esse processo e centralizar as informaç
 
 ### Nova versão — Em desenvolvimento
 
-**Autenticação e usuários**
+**Autenticação e gerenciamento de usuários**
 - Sistema de login.
 - Senhas protegidas por hash.
 - Três perfis de acesso: proprietário, atendente e motoboy.
 - Controle de permissões conforme o perfil.
+- Cadastro e edição de usuários.
+- Desativação de contas sem apagar o histórico.
+- Edição dos dados da própria conta.
 
 **Gerenciamento de clientes**
 - Cadastro de clientes.
 - Telefone opcional.
 - Cadastro de múltiplos endereços por cliente.
 - Apelido, complemento e ponto de referência.
-- Listagem de clientes e endereços.
-- Edição de clientes.
-- Edição e inclusão de endereços.
+- Listagem e edição de clientes e endereços.
 - Contagem de pedidos por cliente.
+- Exclusão lógica de clientes, preservando os pedidos antigos.
 
-**Próximas funcionalidades**
-- Cadastro e gerenciamento de pedidos.
-- Controle de pagamentos.
+**Entregas e relatórios**
+- Registro de entregas extras realizadas pelos motoboys.
+- Identificação do tipo de recebimento: dinheiro, cartão ou somente entrega.
+- Registro da taxa de entrega e do valor recebido.
+- Relatório diário individual por motoboy.
+
+### Próximas funcionalidades
+
+- Cadastro e gerenciamento completo de pedidos.
+- Controle de pagamentos e confirmação de pagamentos antecipados.
 - Painel de entregas para o motoboy.
 - Controle financeiro e fechamento diário.
-- Gerenciamento de usuários.
+- Reativação de usuários desativados.
 - Funcionamento offline e sincronização entre dispositivos.
 
 ## Tecnologias
@@ -59,7 +69,7 @@ O objetivo deste projeto é digitalizar esse processo e centralizar as informaç
 - JavaScript
 - Git e GitHub
 
-## Estrutura atual do projeto
+## Estrutura do projeto
 
 ```text
 Tempero Caseiro/
@@ -71,19 +81,15 @@ Tempero Caseiro/
 ├── criar_usuario.py
 │
 ├── templates/
-│   ├── login_novo.html
-│   ├── index_novo.html
-│   ├── clientes_novo.html
-│   ├── clientes_lista.html
-│   ├── cliente_editar.html
-│   ├── endereco_novo.html
-│   └── endereco_editar.html
+│   ├── arquivos HTML da versão original
+│   └── arquivos HTML da nova versão
 │
 ├── static/
 │   ├── css/
 │   └── js/
 │
-└── README.md
+├── README.md
+└── .gitignore
 ```
 
 A nova versão está sendo desenvolvida separadamente da versão original para permitir testes sem comprometer o sistema que já funciona.
@@ -122,11 +128,11 @@ Execute a nova versão:
 python app_novo.py
 ```
 
-Acesse no navegador:
+Acesse pelo navegador:
 
 http://127.0.0.1:5001
 
-**Observação:** a nova versão ainda está em desenvolvimento e utiliza um banco de dados de testes separado do sistema original.
+**Observação:** a nova versão ainda está em desenvolvimento e utiliza um banco de dados de testes separado do banco da versão original.
 
 ## Objetivos do projeto
 
