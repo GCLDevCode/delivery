@@ -14,19 +14,10 @@ Esse processo é lento, sujeito a erros e dificulta o controle financeiro.
 
 O objetivo deste projeto é digitalizar esse processo e centralizar as informações em um único sistema.
 
-## Funcionalidades
+## Funcionalidades implementadas
 
-### Versão original
+### Autenticação e gerenciamento de usuários
 
-- Registro de entregas.
-- Controle de taxas e diária.
-- Cálculo automático dos valores.
-- Relatório diário para envio pelo WhatsApp.
-- Armazenamento de dados no navegador.
-
-### Nova versão — Em desenvolvimento
-
-**Autenticação e gerenciamento de usuários**
 - Sistema de login.
 - Senhas protegidas por hash.
 - Três perfis de acesso: proprietário, atendente e motoboy.
@@ -34,8 +25,10 @@ O objetivo deste projeto é digitalizar esse processo e centralizar as informaç
 - Cadastro e edição de usuários.
 - Desativação de contas sem apagar o histórico.
 - Edição dos dados da própria conta.
+- Opção para visualizar senhas nos campos de acesso.
 
-**Gerenciamento de clientes**
+### Gerenciamento de clientes
+
 - Cadastro de clientes.
 - Telefone opcional.
 - Cadastro de múltiplos endereços por cliente.
@@ -44,17 +37,18 @@ O objetivo deste projeto é digitalizar esse processo e centralizar as informaç
 - Contagem de pedidos por cliente.
 - Exclusão lógica de clientes, preservando os pedidos antigos.
 
-**Entregas e relatórios**
+### Entregas e relatórios
+
 - Registro de entregas extras realizadas pelos motoboys.
 - Identificação do tipo de recebimento: dinheiro, cartão ou somente entrega.
 - Registro da taxa de entrega e do valor recebido.
 - Relatório diário individual por motoboy.
 
-### Próximas funcionalidades
+## Próximas funcionalidades
 
-- Cadastro e gerenciamento completo de pedidos.
+- Finalização e aprimoramento do gerenciamento de pedidos.
 - Controle de pagamentos e confirmação de pagamentos antecipados.
-- Painel de entregas para o motoboy.
+- Aprimoramento do painel de entregas para o motoboy.
 - Controle financeiro e fechamento diário.
 - Reativação de usuários desativados.
 - Funcionamento offline e sincronização entre dispositivos.
@@ -75,26 +69,41 @@ O objetivo deste projeto é digitalizar esse processo e centralizar as informaç
 Tempero Caseiro/
 │
 ├── app.py
-├── app_novo.py
 ├── database.py
-├── database_novo.py
-├── criar_usuario.py
+├── .gitignore
+├── README.md
 │
 ├── templates/
-│   ├── arquivos HTML da versão original
-│   └── arquivos HTML da nova versão
+│   ├── clientes_lista.html
+│   ├── clientes_novo.html
+│   ├── cliente_editar.html
+│   ├── endereco_editar.html
+│   ├── endereco_novo.html
+│   ├── entrega_extra.html
+│   ├── entregas_motoboy.html
+│   ├── index_novo.html
+│   ├── login_novo.html
+│   ├── pedidos_lista.html
+│   ├── pedido_novo.html
+│   ├── relatorio_motoboy.html
+│   ├── usuarios_lista.html
+│   ├── usuario_editar.html
+│   └── usuario_novo.html
 │
-├── static/
-│   ├── css/
-│   └── js/
-│
-├── README.md
-└── .gitignore
+└── static/
+    ├── css/
+    │   └── style.css
+    │
+    └── js/
+        ├── clientes.js
+        ├── entregas.js
+        ├── pedidos.js
+        └── script.js
 ```
 
-A nova versão está sendo desenvolvida separadamente da versão original para permitir testes sem comprometer o sistema que já funciona.
+Os bancos de dados, o ambiente virtual e os arquivos temporários são mantidos localmente e não são enviados ao GitHub.
 
-## Como executar a nova versão
+## Como executar o projeto
 
 Clone o repositório:
 
@@ -122,17 +131,17 @@ Configure a chave de sessão:
 $env:SECRET_KEY = python -c "import secrets; print(secrets.token_hex(32))"
 ```
 
-Execute a nova versão:
+Execute a aplicação:
 
 ```powershell
-python app_novo.py
+python app.py
 ```
 
 Acesse pelo navegador:
 
 http://127.0.0.1:5001
 
-**Observação:** a nova versão ainda está em desenvolvimento e utiliza um banco de dados de testes separado do banco da versão original.
+**Observação:** o projeto está em desenvolvimento e utiliza o banco de dados de testes `delivery_teste.db`.
 
 ## Objetivos do projeto
 

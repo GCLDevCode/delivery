@@ -14,7 +14,7 @@ from flask import (
     url_for
 )
 
-from database_novo import (
+from database import (
     criar_tabelas,
     verificar_login,
     tem_permissao,
