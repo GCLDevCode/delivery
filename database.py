@@ -153,23 +153,20 @@ def cadastrar_usuario(nome, usuario, senha, perfil):
         conexao.close()
 
 
-
 def consultar_usuarios():
-    """Retorna somente usuários ativos, sem expor as senhas."""
+    """Retorna todos os usuários, sem expor as senhas."""
 
     conexao = conectar()
 
     usuarios = conexao.execute("""
         SELECT id, nome, usuario, perfil, ativo, criado_em
         FROM usuarios
-        WHERE ativo = 1
-        ORDER BY nome
+        ORDER BY ativo DESC, nome
     """).fetchall()
 
     conexao.close()
 
     return [dict(usuario) for usuario in usuarios]
-
 
 
 def verificar_login(usuario, senha):
@@ -951,6 +948,38 @@ def desativar_usuario(usuario_id, usuario_logado_id):
         conexao.commit()
 
         return "Usuário desativado com sucesso!"
+
+    finally:
+        conexao.close()
+
+
+def reativar_usuario(usuario_id):
+    """Reativa um usuário anteriormente desativado."""
+
+    conexao = conectar()
+
+    try:
+        usuario = conexao.execute("""
+            SELECT id, ativo
+            FROM usuarios
+            WHERE id = ?
+        """, (usuario_id,)).fetchone()
+
+        if usuario is None:
+            return "Usuário não encontrado."
+
+        if usuario["ativo"] == 1:
+            return "Este usuário já está ativo."
+
+        conexao.execute("""
+            UPDATE usuarios
+            SET ativo = 1
+            WHERE id = ?
+        """, (usuario_id,))
+
+        conexao.commit()
+
+        return "Usuário reativado com sucesso!"
 
     finally:
         conexao.close()

@@ -1,4 +1,3 @@
-
 import os
 from datetime import timedelta, date
 from functools import wraps
@@ -37,6 +36,7 @@ from database import (
     cadastrar_usuario,
     consultar_usuarios,
     desativar_usuario,
+    reativar_usuario,
     editar_usuario,
     desativar_cliente
 )
@@ -628,6 +628,19 @@ def desativar_usuario_rota(usuario_id):
         usuario_id,
         session["usuario_id"]
     )
+
+    return redirect(url_for("listar_usuarios"))
+
+
+@app.route("/usuarios/<int:usuario_id>/reativar", methods=["POST"])
+@login_obrigatorio
+def reativar_usuario_rota(usuario_id):
+
+    # Somente o proprietário pode reativar contas.
+    if session.get("perfil") != "proprietario":
+        abort(403)
+
+    mensagem = reativar_usuario(usuario_id)
 
     return redirect(url_for("listar_usuarios"))
 

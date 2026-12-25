@@ -77,6 +77,21 @@
 
                 {% endif %}
 
+                
+                {% if usuario.ativo == 0 and session.get("perfil") == "proprietario" %}
+
+                    <form method="POST"
+                        action="{{ url_for('reativar_usuario_rota', usuario_id=usuario.id) }}"
+                        onsubmit="return confirm('Deseja realmente reativar este usuário?');">
+
+                        <button type="submit" class="extra-botao">
+                            Reativar usuário
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
             </article>
 
         {% else %}
