@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Editar Pedido - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="cabecalho">
+        <h1>Editar pedido #{{ pedido.id }}</h1>
+
+        <a href="{{ url_for('listar_pedidos') }}" class="botao botao-secundario">
+            Voltar aos pedidos
+        </a>
+    </header>
+
+    {% if mensagem %}
+        <div class="mensagem">
+            {{ mensagem }}
+        </div>
+    {% endif %}
+
+    <form method="POST" class="formulario-cliente">
+
+        <!-- CLIENTE E ENDEREÇO -->
+        <section class="formulario-secao">
+
+            <div class="formulario-titulo">
+                <span>👤</span>
+                <div>
+                    <h2>Cliente e endereço</h2>
+                    <p>Altere os dados de entrega do pedido.</p>
+                </div>
+            </div>
+
+            <label for="cliente_id">Cliente *</label>
+
+            <select name="cliente_id" id="cliente_id" required>
+                {% for cliente in clientes %}
+                    <option
+                        value="{{ cliente.id }}"
+                        {% if cliente.id == pedido.cliente_id %}selected{% endif %}
+                    >
+                        {{ cliente.nome }}
+                    </option>
+                {% endfor %}
+            </select>
+
+            <label for="endereco_id">Endereço de entrega *</label>
+
+            <select name="endereco_id" id="endereco_id" required>
+                <option value="">Selecione um endereço</option>
+
+                {% for cliente in clientes %}
+                    {% for endereco in cliente.enderecos %}
+                        <option
+                            value="{{ endereco.id }}"
+                            data-cliente="{{ cliente.id }}"
+                            {% if endereco.id == pedido.endereco_id %}selected{% endif %}
+                        >
+                            {{ endereco.apelido or 'Endereço' }} -
+                            {{ endereco.endereco }}
+                        </option>
+                    {% endfor %}
+                {% endfor %}
+            </select>
+
+            <small>
+                Selecione o cliente para visualizar os endereços disponíveis.
+            </small>
+
+        </section>
+
+        <!-- VALORES -->
+        <section class="formulario-secao">
+
+            <div class="formulario-titulo">
+                <span>💰</span>
+                <div>
+                    <h2>Valores do pedido</h2>
+                    <p>Confira os valores da marmita e da entrega.</p>
+                </div>
+            </div>
+
+            {% if pedido.status_pagamento == "pago" %}
+                <p>
+                    <strong>Pagamento confirmado.</strong>
+                    Os valores não podem ser alterados para preservar o registro financeiro.
+                </p>
+            {% endif %}
+
+            <label for="valor_marmita">Valor da marmita (R$) *</label>
+
+            <input
+                type="number"
+                id="valor_marmita"
+                name="valor_marmita"
+                min="0"
+                step="0.01"
+                value="{{ pedido.valor_marmita }}"
+                {% if pedido.status_pagamento == "pago" %}disabled{% else %}required{% endif %}
+            >
+
+            <label for="taxa_entrega">Taxa de entrega (R$) *</label>
+
+            <input
+                type="number"
+                id="taxa_entrega"
+                name="taxa_entrega"
+                min="0"
+                step="0.01"
+                value="{{ pedido.taxa_entrega }}"
+                {% if pedido.status_pagamento == "pago" %}disabled{% else %}required{% endif %}
+            >
+
+            <div class="pedido-total-preview">
+                <span>Total do pedido</span>
+                <strong id="totalPedido">R$ 0,00</strong>
+            </div>
+
+        </section>
+
+        <!-- PAGAMENTO -->
+        <section class="formulario-secao">
+
+            <div class="formulario-titulo">
+                <span>💳</span>
+                <div>
+                    <h2>Situação do pagamento</h2>
+                    <p>Informações do pagamento registrado.</p>
+                </div>
+            </div>
+
+            <p>
+                <strong>Status:</strong>
+                {{ pedido.status_pagamento|capitalize }}
+            </p>
+
+            {% if pedido.status_pagamento == "pago" %}
+                <p>
+                    <strong>Forma de pagamento:</strong>
+                    {{ pedido.forma_pagamento|capitalize if pedido.forma_pagamento else "Não informada" }}
+                </p>
+
+                <p>
+                    <strong>Valor recebido:</strong>
+                    R$ {{ "%.2f"|format(pedido.valor_recebido or 0) }}
+                </p>
+
+                <p>
+                    <strong>Troco:</strong>
+                    R$ {{ "%.2f"|format(pedido.troco or 0) }}
+                </p>
+            {% else %}
+                <p>
+                    O pagamento continua pendente. A edição não altera a situação do pagamento.
+                </p>
+            {% endif %}
+
+        </section>
+
+        <!-- BOTÕES -->
+        <div class="formulario-acoes">
+
+            <a href="{{ url_for('listar_pedidos') }}" class="botao botao-secundario">
+                Cancelar
+            </a>
+
+            <button type="submit" class="botao botao-confirmar">
+                Salvar alterações
+            </button>
+
+        </div>
+
+    </form>
+
+</div>
+
+<script>
+
+const clienteSelect = document.getElementById("cliente_id");
+const enderecoSelect = document.getElementById("endereco_id");
+
+const valorMarmita = document.getElementById("valor_marmita");
+const taxaEntrega = document.getElementById("taxa_entrega");
+const totalPedido = document.getElementById("totalPedido");
+
+function filtrarEnderecos() {
+
+    const clienteId = clienteSelect.value;
+    const enderecoAtual = enderecoSelect.value;
+
+    const opcoes = enderecoSelect.querySelectorAll("option");
+    let enderecoEncontrado = false;
+
+    opcoes.forEach(opcao => {
+
+        if (!opcao.value) {
+            opcao.hidden = false;
+            return;
+        }
+
+        const pertenceAoCliente =
+            opcao.dataset.cliente === clienteId;
+
+        opcao.hidden = !pertenceAoCliente;
+
+        if (
+            pertenceAoCliente &&
+            opcao.value === enderecoAtual
+        ) {
+            enderecoEncontrado = true;
+        }
+
+    });
+
+    if (!enderecoEncontrado) {
+        enderecoSelect.value = "";
+    }
+
+}
+
+function calcularTotal() {
+
+    const marmita = Number(valorMarmita.value) || 0;
+    const entrega = Number(taxaEntrega.value) || 0;
+
+    totalPedido.textContent = (marmita + entrega).toLocaleString("pt-BR", {
+        style: "currency",
+        currency: "BRL"
+    });
+
+}
+
+clienteSelect.addEventListener("change", () => {
+    enderecoSelect.value = "";
+    filtrarEnderecos();
+});
+
+valorMarmita.addEventListener("input", calcularTotal);
+taxaEntrega.addEventListener("input", calcularTotal);
+
+filtrarEnderecos();
+calcularTotal();
+
+</script>
+
+</body>
+</html>

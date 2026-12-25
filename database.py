@@ -447,20 +447,18 @@ def atualizar_contadores():
 def consultar_enderecos(cliente_id):
     conexao = conectar()
 
-    resultados = conexao.execute("""
-        SELECT id, apelido, endereco
-        FROM enderecos
-        WHERE cliente_id = ?
-    """, (cliente_id,)).fetchall()
+    try:
+        resultados = conexao.execute("""
+            SELECT id, apelido, endereco, complemento, referencia
+            FROM enderecos
+            WHERE cliente_id = ?
+            ORDER BY id
+        """, (cliente_id,)).fetchall()
 
-    for linha in resultados:
-        print(
-            "ID:", linha["id"],
-            "|", linha["apelido"],
-            "|", linha["endereco"]
-        )
+        return [dict(endereco) for endereco in resultados]
 
-    conexao.close()
+    finally:
+        conexao.close()
 
 
 def atualizar_cliente(cliente_id, novo_nome, novo_telefone):
@@ -570,7 +568,122 @@ def consultar_pedidos():
     return pedidos
 
 
+def consultar_pedido_por_id(pedido_id):
+    conexao = conectar()
 
+    try:
+        pedido = conexao.execute("""
+            SELECT
+                pedidos.*,
+                clientes.nome
+            FROM pedidos
+            INNER JOIN clientes
+                ON pedidos.cliente_id = clientes.id
+            WHERE pedidos.id = ?
+        """, (pedido_id,)).fetchone()
+
+        return dict(pedido) if pedido else None
+
+    finally:
+        conexao.close()
+
+
+def atualizar_pedido(
+    pedido_id,
+    cliente_id,
+    endereco_id,
+    endereco_entrega,
+    valor_marmita=None,
+    taxa_entrega=None
+):
+    conexao = conectar()
+
+    try:
+        pedido = conexao.execute("""
+            SELECT cliente_id, status_pagamento
+            FROM pedidos
+            WHERE id = ?
+        """, (pedido_id,)).fetchone()
+
+        if pedido is None:
+            return "Pedido não encontrado."
+
+        cliente = conexao.execute("""
+            SELECT id
+            FROM clientes
+            WHERE id = ?
+        """, (cliente_id,)).fetchone()
+
+        if cliente is None:
+            return "Cliente não encontrado."
+
+        endereco = conexao.execute("""
+            SELECT id
+            FROM enderecos
+            WHERE id = ?
+              AND cliente_id = ?
+        """, (endereco_id, cliente_id)).fetchone()
+
+        if endereco is None:
+            return "Endereço não pertence ao cliente selecionado."
+
+        if pedido["status_pagamento"] == "pago":
+
+            conexao.execute("""
+                UPDATE pedidos
+                SET cliente_id = ?,
+                    endereco_id = ?,
+                    endereco_entrega = ?
+                WHERE id = ?
+            """, (
+                cliente_id,
+                endereco_id,
+                endereco_entrega,
+                pedido_id
+            ))
+
+        else:
+            if valor_marmita is None or taxa_entrega is None:
+                return "Informe os valores do pedido."
+
+            if valor_marmita < 0 or taxa_entrega < 0:
+                return "Os valores não podem ser negativos."
+
+            conexao.execute("""
+                UPDATE pedidos
+                SET cliente_id = ?,
+                    endereco_id = ?,
+                    endereco_entrega = ?,
+                    valor_marmita = ?,
+                    taxa_entrega = ?
+                WHERE id = ?
+            """, (
+                cliente_id,
+                endereco_id,
+                endereco_entrega,
+                valor_marmita,
+                taxa_entrega,
+                pedido_id
+            ))
+
+        cliente_anterior = pedido["cliente_id"]
+
+        for id_cliente in set((cliente_anterior, cliente_id)):
+            conexao.execute("""
+                UPDATE clientes
+                SET quantidade_pedidos = (
+                    SELECT COUNT(*)
+                    FROM pedidos
+                    WHERE cliente_id = ?
+                )
+                WHERE id = ?
+            """, (id_cliente, id_cliente))
+
+        conexao.commit()
+        return "Pedido atualizado com sucesso!"
+
+    finally:
+        conexao.close()
 
 
 def consultar_entregas_motoboy():

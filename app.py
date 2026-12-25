@@ -23,9 +23,12 @@ from database import (
     atualizar_cliente,
     consultar_cliente_por_id,
     consultar_endereco_por_id,
+    consultar_enderecos,
     atualizar_endereco,
     cadastrar_pedido,
     consultar_pedidos,
+    consultar_pedido_por_id,
+    atualizar_pedido,
     consultar_entregas_motoboy,
     registrar_pagamento,
     confirmar_pagamento_antecipado,
@@ -354,6 +357,88 @@ def novo_pedido():
     return render_template(
         "pedido_novo.html",
         clientes=clientes,
+        mensagem=mensagem
+    )
+
+
+@app.route("/pedidos/<int:pedido_id>/editar", methods=["GET", "POST"])
+@login_obrigatorio
+@permissao_obrigatoria("pedidos")
+def editar_pedido(pedido_id):
+
+    pedido = consultar_pedido_por_id(pedido_id)
+
+    if not pedido:
+        abort(404)
+
+    clientes = consultar_clientes()
+    enderecos = consultar_enderecos(pedido["cliente_id"])
+    mensagem = None
+
+    if request.method == "POST":
+
+        try:
+            cliente_id = int(request.form.get("cliente_id"))
+            endereco_id = int(request.form.get("endereco_id"))
+        except (ValueError, TypeError):
+            abort(400)
+
+        cliente = consultar_cliente_por_id(cliente_id)
+        endereco = consultar_endereco_por_id(endereco_id)
+
+        if not cliente or not endereco:
+            abort(400)
+
+        if endereco["cliente_id"] != cliente_id:
+            abort(400)
+
+        valor_marmita = None
+        taxa_entrega = None
+
+        if pedido["status_pagamento"] != "pago":
+            try:
+                valor_marmita = float(
+                    request.form.get("valor_marmita", "").replace(",", ".")
+                )
+                taxa_entrega = float(
+                    request.form.get("taxa_entrega", "").replace(",", ".")
+                )
+            except (ValueError, TypeError):
+                mensagem = "Informe valores válidos para o pedido."
+
+            if not mensagem and (valor_marmita < 0 or taxa_entrega < 0):
+                mensagem = "Os valores não podem ser negativos."
+
+        if not mensagem:
+            endereco_entrega = endereco["endereco"]
+
+            if endereco["complemento"]:
+                endereco_entrega += " - " + endereco["complemento"]
+
+            if endereco["referencia"]:
+                endereco_entrega += " - Referência: " + endereco["referencia"]
+
+            mensagem = atualizar_pedido(
+                pedido_id,
+                cliente_id,
+                endereco_id,
+                endereco_entrega,
+                valor_marmita,
+                taxa_entrega
+            )
+
+            if mensagem == "Pedido atualizado com sucesso!":
+                return redirect(url_for("listar_pedidos"))
+
+        pedido = consultar_pedido_por_id(pedido_id)
+        clientes = consultar_clientes()
+        enderecos = consultar_enderecos(pedido["cliente_id"])
+
+    return render_template(
+        "pedido_editar.html",
+        pedido=pedido,
+        clientes=clientes,
+        enderecos=enderecos,
         mensagem=mensagem
     )
 
