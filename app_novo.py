@@ -1,6 +1,6 @@
 
 import os
-from datetime import timedelta
+from datetime import timedelta, date
 from functools import wraps
 
 from flask import (
@@ -29,7 +29,16 @@ from database_novo import (
     consultar_pedidos,
     consultar_entregas_motoboy,
     registrar_pagamento,
-    confirmar_pagamento_antecipado
+    confirmar_pagamento_antecipado,
+    cadastrar_entrega_extra,
+    consultar_entregas_extras,
+    resumir_entregas_extras,
+    consultar_motoboys,
+    cadastrar_usuario,
+    consultar_usuarios,
+    desativar_usuario,
+    editar_usuario,
+    desativar_cliente
 )
 
 
@@ -438,6 +447,269 @@ def pagar_entrega(pedido_id):
         entregas=entregas,
         mensagem=resultado
     )
+
+
+@app.route("/entregas-extras", methods=["GET", "POST"])
+@login_obrigatorio
+def registrar_entrega_extra_rota():
+
+    # Somente motoboys podem registrar suas próprias entregas.
+    if session.get("perfil") != "motoboy":
+        abort(403)
+
+    mensagem = None
+
+    if request.method == "POST":
+
+        tipo = request.form.get("tipo", "")
+        
+        try:
+            taxa_entrega = float(
+                request.form.get("taxa_entrega", "").replace(",", ".")
+            )
+
+            valor_recebido = float(
+                request.form.get("valor_recebido", "0").replace(",", ".")
+            )
+
+        except (ValueError, TypeError):
+            mensagem = "Informe valores válidos."
+
+        else:
+            if taxa_entrega < 0 or valor_recebido < 0:
+                mensagem = "Os valores não podem ser negativos."
+            else:
+                mensagem = cadastrar_entrega_extra(
+                    session["usuario_id"],
+                    tipo,
+                    taxa_entrega,
+                    valor_recebido
+                )
+
+                if mensagem == "Entrega extra registrada com sucesso!":
+                    return redirect(url_for("relatorio_motoboy"))
+
+    return render_template(
+        "entrega_extra.html",
+        mensagem=mensagem
+    )
+
+
+@app.route("/relatorios/motoboys")
+@login_obrigatorio
+@permissao_obrigatoria("relatorios")
+def relatorio_motoboy():
+
+    data_selecionada = request.args.get(
+        "data",
+        date.today().isoformat()
+    )
+
+    # Motoboy só consulta o próprio relatório.
+    if session.get("perfil") == "motoboy":
+        motoboy_id = session["usuario_id"]
+        motoboys = []
+
+    # Proprietário pode escolher qualquer motoboy.
+    elif session.get("perfil") == "proprietario":
+        motoboys = consultar_motoboys()
+
+        try:
+            motoboy_id = int(request.args.get("motoboy_id", "0"))
+        except ValueError:
+            motoboy_id = 0
+
+        ids_validos = [m["id"] for m in motoboys]
+
+        if motoboy_id not in ids_validos:
+            motoboy_id = None
+
+    else:
+        abort(403)
+
+    entregas = consultar_entregas_extras(
+        data_selecionada,
+        motoboy_id
+    )
+
+    resumo = resumir_entregas_extras(
+        data_selecionada,
+        motoboy_id
+    )
+
+    return render_template(
+        "relatorio_motoboy.html",
+        entregas=entregas,
+        resumo=resumo,
+        motoboys=motoboys,
+        motoboy_id=motoboy_id,
+        data_selecionada=data_selecionada
+    )
+
+
+
+@app.route("/usuarios", methods=["GET"])
+@login_obrigatorio
+@permissao_obrigatoria("usuarios")
+def listar_usuarios():
+
+    usuarios = consultar_usuarios()
+
+    return render_template(
+        "usuarios_lista.html",
+        usuarios=usuarios
+    )
+
+
+
+@app.route("/usuarios/novo", methods=["GET", "POST"])
+@login_obrigatorio
+@permissao_obrigatoria("usuarios")
+def novo_usuario():
+
+    mensagem = None
+
+    if request.method == "POST":
+
+        nome = request.form.get("nome", "").strip()
+        usuario = request.form.get("usuario", "").strip()
+        senha = request.form.get("senha", "")
+        perfil = request.form.get("perfil", "")
+
+        # Atendente só pode cadastrar motoboy.
+        if session.get("perfil") == "atendente":
+            perfis_permitidos = ("motoboy",)
+
+        # Proprietário pode cadastrar todos os perfis.
+        elif session.get("perfil") == "proprietario":
+            perfis_permitidos = (
+                "proprietario",
+                "atendente",
+                "motoboy"
+            )
+        else:
+            abort(403)
+
+        if not nome or not usuario or not senha:
+            mensagem = "Preencha todos os campos."
+
+        elif len(senha) < 8:
+            mensagem = "A senha deve ter pelo menos 8 caracteres."
+
+        elif perfil not in perfis_permitidos:
+            mensagem = "Você não tem permissão para cadastrar esse perfil."
+
+        else:
+            mensagem = cadastrar_usuario(
+                nome,
+                usuario,
+                senha,
+                perfil
+            )
+
+            if mensagem == "Usuário cadastrado com sucesso!":
+                return redirect(url_for("listar_usuarios"))
+
+    return render_template(
+        "usuario_novo.html",
+        mensagem=mensagem
+    )
+
+
+@app.route("/usuarios/<int:usuario_id>/desativar", methods=["POST"])
+@login_obrigatorio
+def desativar_usuario_rota(usuario_id):
+
+    # Somente o proprietário pode desativar contas.
+    if session.get("perfil") != "proprietario":
+        abort(403)
+
+    mensagem = desativar_usuario(
+        usuario_id,
+        session["usuario_id"]
+    )
+
+    return redirect(url_for("listar_usuarios"))
+
+
+@app.route("/usuarios/<int:usuario_id>/editar", methods=["GET", "POST"])
+@login_obrigatorio
+def editar_usuario_rota(usuario_id):
+
+    perfil_logado = session.get("perfil")
+    usuario_logado_id = session.get("usuario_id")
+
+    # Proprietário pode editar qualquer conta.
+    # Atendente e motoboy só podem editar a própria conta.
+    if perfil_logado != "proprietario" and usuario_id != usuario_logado_id:
+        abort(403)
+
+    usuarios = consultar_usuarios()
+
+    usuario_atual = next(
+        (u for u in usuarios if u["id"] == usuario_id),
+        None
+    )
+
+    if not usuario_atual:
+        abort(404)
+
+    mensagem = None
+
+    if request.method == "POST":
+
+        nome = request.form.get("nome", "").strip()
+        login = request.form.get("usuario", "").strip()
+        senha = request.form.get("senha", "")
+
+        # Somente proprietário pode alterar o perfil de OUTROS usuários.
+        # O proprietário não pode alterar o próprio perfil.
+        if perfil_logado == "proprietario" and usuario_id != usuario_logado_id:
+
+            perfil = request.form.get("perfil", "")
+
+            if perfil not in ("proprietario", "atendente", "motoboy"):
+                mensagem = "Selecione um perfil válido."
+
+        else:
+            perfil = None
+
+        if not nome or not login:
+            mensagem = "Nome e login são obrigatórios."
+
+        if not mensagem:
+            mensagem = editar_usuario(
+                usuario_id,
+                nome,
+                login,
+                senha or None,
+                perfil
+            )
+
+        if mensagem == "Usuário atualizado com sucesso!":
+
+            # Atualiza os dados da própria sessão.
+            if usuario_id == usuario_logado_id:
+                session["nome"] = nome
+                session["usuario"] = login
+
+            return redirect(url_for("inicio"))
+
+    return render_template(
+        "usuario_editar.html",
+        usuario=usuario_atual,
+        mensagem=mensagem
+    )
+
+
+@app.route("/clientes/<int:cliente_id>/excluir", methods=["POST"])
+@login_obrigatorio
+@permissao_obrigatoria("clientes")
+def excluir_cliente(cliente_id):
+
+    mensagem = desativar_cliente(cliente_id)
+
+    return redirect(url_for("listar_clientes"))
 
 
 @app.route("/logout")

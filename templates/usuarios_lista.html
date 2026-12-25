@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerenciar usuários - Tempero Caseiro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="extra-container relatorio-container">
+
+    <header class="extra-cabecalho">
+        <h1>Gerenciar usuários</h1>
+        <p>Funcionários cadastrados no sistema.</p>
+    </header>
+
+    <a href="{{ url_for('novo_usuario') }}" class="extra-botao"
+       style="display:block; box-sizing:border-box; text-align:center; text-decoration:none;">
+        + Cadastrar funcionário
+    </a>
+
+    <section class="relatorio-lista">
+
+        {% for usuario in usuarios %}
+
+            <article class="relatorio-entrega">
+
+                <div class="relatorio-entrega-topo">
+                    <strong>{{ usuario.nome }}</strong>
+
+                    {% if usuario.ativo == 1 %}
+                        <span>Ativo</span>
+                    {% else %}
+                        <span>Inativo</span>
+                    {% endif %}
+                </div>
+
+                <p>Login: {{ usuario.usuario }}</p>
+
+                <p>
+                    Perfil:
+                    {% if usuario.perfil == "proprietario" %}
+                        Proprietário
+                    {% elif usuario.perfil == "atendente" %}
+                        Atendente
+                    {% else %}
+                        Motoboy
+                    {% endif %}
+                </p>
+
+                {% if usuario.ativo == 1 and (
+                    session.get("perfil") == "proprietario"
+                    or usuario.id == session.get("usuario_id")
+                    ) %}
+                
+                <a href="{{ url_for('editar_usuario_rota', usuario_id=usuario.id) }}"
+                    class="extra-botao"
+                    style="display:block; box-sizing:border-box; text-align:center; text-decoration:none;">
+                    Editar cadastro
+                </a>
+
+                {% endif %}
+
+                {% if usuario.ativo == 1 and session.get("perfil") == "proprietario" and usuario.id != session.get("usuario_id") %}
+
+                    <form method="POST"
+                          action="{{ url_for('desativar_usuario_rota', usuario_id=usuario.id) }}"
+                          onsubmit="return confirm('Deseja realmente desativar este usuário?');">
+
+                        <button type="submit" class="extra-botao"
+                                style="background:#a83232;">
+                            Desativar usuário
+                        </button>
+
+                    </form>
+
+                {% endif %}
+
+            </article>
+
+        {% else %}
+
+            <p class="relatorio-vazio">
+                Nenhum usuário cadastrado.
+            </p>
+
+        {% endfor %}
+
+    </section>
+
+    <nav class="extra-links">
+        <a href="{{ url_for('inicio') }}">Voltar ao painel</a>
+    </nav>
+
+</div>
+
+</body>
+</html>

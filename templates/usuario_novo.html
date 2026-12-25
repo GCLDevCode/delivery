@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cadastrar funcionário - Tempero Caseiro</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<div class="extra-container">
+
+    <header class="extra-cabecalho">
+        <h1>Cadastrar funcionário</h1>
+        <p>Crie um novo acesso ao sistema.</p>
+    </header>
+
+    {% if mensagem %}
+        <div class="extra-mensagem">{{ mensagem }}</div>
+    {% endif %}
+
+    <form method="POST" class="extra-formulario">
+
+        <div class="extra-campo">
+            <label for="nome">Nome completo</label>
+            <input type="text" id="nome" name="nome" required>
+        </div>
+
+        <div class="extra-campo">
+            <label for="usuario">Nome de usuário para login</label>
+            <input type="text" id="usuario" name="usuario" required>
+        </div>
+
+        <div class="extra-campo">
+            <label for="senha">Senha inicial</label>
+
+            <div class="campo-senha">
+                <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    minlength="8"
+                    required
+                >
+
+                <button
+                    type="button"
+                    class="botao-olho"
+                    onclick="alternarSenha()"
+                    aria-label="Mostrar senha"
+                >👁</button>
+            </div>
+
+            <small>A senha deve ter pelo menos 8 caracteres.</small>
+        </div>
+
+        <div class="extra-campo">
+            <label for="perfil">Perfil de acesso</label>
+            <select id="perfil" name="perfil" required>
+                <option value="">Selecione</option>
+                <option value="atendente">Atendente</option>
+                <option value="motoboy">Motoboy</option>
+
+                {% if session.get("perfil") == "proprietario" %}
+                    <option value="proprietario">Proprietário</option>
+                {% endif %}
+            </select>
+        </div>
+
+        <button type="submit" class="extra-botao">
+            Cadastrar funcionário
+        </button>
+
+    </form>
+
+    <nav class="extra-links">
+        <a href="{{ url_for('listar_usuarios') }}">Voltar aos usuários</a>
+        <a href="{{ url_for('inicio') }}">Voltar ao painel</a>
+    </nav>
+
+</div>
+
+<script>
+function alternarSenha() {
+    const campo = document.getElementById("senha");
+    const botao = document.querySelector(".botao-olho");
+
+    if (campo.type === "password") {
+        campo.type = "text";
+        botao.textContent = "🙈";
+        botao.setAttribute("aria-label", "Ocultar senha");
+    } else {
+        campo.type = "password";
+        botao.textContent = "👁";
+        botao.setAttribute("aria-label", "Mostrar senha");
+    }
+}
+</script>
+
+</body>
+</html>

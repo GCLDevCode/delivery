@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Registrar entrega extra</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <main class="extra-container">
+
+        <header class="extra-cabecalho">
+            <h1>Entrega extra</h1>
+            <p>Registre uma entrega feita fora dos pedidos normais.</p>
+        </header>
+
+        {% if mensagem %}
+            <div class="extra-mensagem">
+                {{ mensagem }}
+            </div>
+        {% endif %}
+
+        <form method="POST" class="extra-formulario">
+
+            <div class="extra-campo">
+                <label for="tipo">Como foi a entrega?</label>
+
+                <select name="tipo" id="tipo" required>
+                    <option value="">Selecione</option>
+                    <option value="dinheiro">Recebi em dinheiro</option>
+                    <option value="cartao">Recebi em cartão</option>
+                    <option value="so_entrega">Somente entrega</option>
+                </select>
+            </div>
+
+            <div class="extra-campo">
+                <label for="taxa_entrega">
+                    Taxa da entrega (R$)
+                </label>
+
+                <input
+                    type="number"
+                    name="taxa_entrega"
+                    id="taxa_entrega"
+                    min="0"
+                    step="0.01"
+                    placeholder="Ex.: 6,00"
+                    required
+                >
+                <small>Valor que você tem direito a receber pela entrega.</small>
+            </div>
+
+            <div class="extra-campo" id="campo-recebido">
+                <label for="valor_recebido">
+                    Quanto recebeu do cliente? (R$)
+                </label>
+
+                <input
+                    type="number"
+                    name="valor_recebido"
+                    id="valor_recebido"
+                    min="0"
+                    step="0.01"
+                    placeholder="Ex.: 10,00"
+                >
+            </div>
+
+            <button type="submit" class="extra-botao">
+                Registrar entrega
+            </button>
+
+        </form>
+
+        <nav class="extra-links">
+            <a href="{{ url_for('relatorio_motoboy') }}">
+                Ver meu relatório diário
+            </a>
+
+            <a href="{{ url_for('inicio') }}">
+                Voltar ao painel
+            </a>
+        </nav>
+
+    </main>
+
+    <script>
+        const tipo = document.getElementById("tipo");
+        const campoRecebido = document.getElementById("campo-recebido");
+        const valorRecebido = document.getElementById("valor_recebido");
+
+        function atualizarCampoRecebido() {
+            const somenteEntrega = tipo.value === "so_entrega";
+
+            campoRecebido.hidden = somenteEntrega;
+            valorRecebido.required = !somenteEntrega;
+
+            if (somenteEntrega) {
+                valorRecebido.value = "0";
+            } else if (valorRecebido.value === "0") {
+                valorRecebido.value = "";
+            }
+        }
+
+        tipo.addEventListener("change", atualizarCampoRecebido);
+
+        atualizarCampoRecebido();
+    </script>
+
+</body>
+</html>

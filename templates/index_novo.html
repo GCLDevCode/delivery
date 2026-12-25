@@ -49,7 +49,6 @@
 
     </section>
 
-
     <!-- PAINEL DO PROPRIETÁRIO -->
     {% if session["perfil"] == "proprietario" %}
 
@@ -69,12 +68,17 @@
                 <p>Gerenciar pedidos e confirmar pagamentos.</p>
             </a>
 
-            <div class="painel-card painel-indisponivel">
-                <span class="painel-icone">🛵</span>
-                <h3>Entregas</h3>
-                <p>Área de entregas em desenvolvimento.</p>
-                <span class="painel-aviso">Em breve</span>
-            </div>
+            <a href="{{ url_for('relatorio_motoboy') }}" class="painel-card">
+                <span class="painel-icone">📊</span>
+                <h3>Relatórios dos motoboys</h3>
+                <p>Consultar entregas extras e valores de cada motoboy.</p>
+            </a>
+
+            <a href="{{ url_for('listar_usuarios') }}" class="painel-card">
+                <span class="painel-icone">🔐</span>
+                <h3>Gerenciar usuários</h3>
+                <p>Cadastrar funcionários e gerenciar acessos.</p>
+            </a>
 
             <div class="painel-card painel-indisponivel">
                 <span class="painel-icone">💰</span>
@@ -84,14 +88,13 @@
             </div>
 
             <div class="painel-card painel-indisponivel">
-                <span class="painel-icone">🔐</span>
-                <h3>Usuários</h3>
-                <p>Gerenciar acessos e permissões.</p>
+                <span class="painel-icone">🛵</span>
+                <h3>Entregas</h3>
+                <p>Área de entregas em desenvolvimento.</p>
                 <span class="painel-aviso">Em breve</span>
             </div>
 
         </div>
-
 
     <!-- PAINEL DO ATENDENTE -->
     {% elif session["perfil"] == "atendente" %}
@@ -112,6 +115,12 @@
                 <p>Cadastrar pedidos e confirmar pagamentos.</p>
             </a>
 
+            <a href="{{ url_for('listar_usuarios') }}" class="painel-card">
+                <span class="painel-icone">👤</span>
+                <h3>Cadastrar funcionários</h3>
+                <p>Cadastrar novos atendentes e motoboys.</p>
+            </a>
+
             <div class="painel-card painel-indisponivel">
                 <span class="painel-icone">🛵</span>
                 <h3>Entregas</h3>
@@ -120,7 +129,6 @@
             </div>
 
         </div>
-
 
     <!-- PAINEL DO MOTOBOY -->
     {% elif session["perfil"] == "motoboy" %}
@@ -135,10 +143,30 @@
                 <p>Consultar entregas e registrar recebimentos.</p>
             </a>
 
+            <a href="{{ url_for('registrar_entrega_extra_rota') }}" class="painel-card">
+                <span class="painel-icone">➕</span>
+                <h3>Entrega extra</h3>
+                <p>Registrar uma entrega feita fora dos pedidos normais.</p>
+            </a>
+
+            <a href="{{ url_for('relatorio_motoboy') }}" class="painel-card">
+                <span class="painel-icone">📊</span>
+                <h3>Meu relatório diário</h3>
+                <p>Consultar minhas entregas extras e valores a receber.</p>
+            </a>
+
+            <a href="{{ url_for('editar_usuario_rota', usuario_id=session['usuario_id']) }}"
+                class="painel-card">
+                <span class="painel-icone">👤</span>
+                <h3>Minha conta</h3>
+                <p>Alterar meu nome, login e senha.</p>
+            </a>
+            
         </div>
 
     {% endif %}
 
+    <!-- RODAPÉ -->
     <footer class="painel-rodape">
         Tempero Caseiro - Sistema de gerenciamento
     </footer>

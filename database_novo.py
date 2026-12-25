@@ -104,6 +104,24 @@ def criar_tabelas():
         )
     """)
 
+     # Tabela de entregas extras feitas pelos motoboys
+    conexao.execute("""
+        CREATE TABLE IF NOT EXISTS entregas_extras (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            motoboy_id INTEGER NOT NULL,
+            tipo TEXT NOT NULL CHECK (
+                tipo IN ('dinheiro', 'cartao', 'so_entrega')
+            ),
+            taxa_entrega REAL NOT NULL CHECK (taxa_entrega >= 0),
+            valor_recebido REAL NOT NULL DEFAULT 0,
+            data TEXT NOT NULL,
+            criado_em TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+            FOREIGN KEY (motoboy_id)
+                REFERENCES usuarios(id)
+        )
+    """)
+
     conexao.commit()
     conexao.close()
 
@@ -135,28 +153,23 @@ def cadastrar_usuario(nome, usuario, senha, perfil):
         conexao.close()
 
 
+
 def consultar_usuarios():
+    """Retorna somente usuários ativos, sem expor as senhas."""
 
     conexao = conectar()
 
     usuarios = conexao.execute("""
-        SELECT id, nome, usuario, perfil, ativo
+        SELECT id, nome, usuario, perfil, ativo, criado_em
         FROM usuarios
-        ORDER BY id
+        WHERE ativo = 1
+        ORDER BY nome
     """).fetchall()
 
     conexao.close()
 
-    for usuario in usuarios:
-        situacao = "Ativo" if usuario["ativo"] == 1 else "Inativo"
+    return [dict(usuario) for usuario in usuarios]
 
-        print(
-            f"ID: {usuario['id']} | "
-            f"Nome: {usuario['nome']} | "
-            f"Login: {usuario['usuario']} | "
-            f"Perfil: {usuario['perfil']} | "
-            f"Situação: {situacao}"
-        )
 
 
 def verificar_login(usuario, senha):
@@ -188,6 +201,7 @@ def verificar_login(usuario, senha):
     return None
 
 
+
 def tem_permissao(usuario_logado, permissao):
 
     permissoes = {
@@ -196,17 +210,20 @@ def tem_permissao(usuario_logado, permissao):
             "pedidos",
             "entregas",
             "financeiro",
-            "usuarios"
+            "usuarios",
+            "relatorios"
         ],
 
         "atendente": [
             "clientes",
             "pedidos",
-            "entregas"
+            "entregas",
+            "usuarios"
         ],
 
         "motoboy": [
-            "entregas"
+            "entregas",
+            "relatorios"
         ]
     }
 
@@ -216,6 +233,7 @@ def tem_permissao(usuario_logado, permissao):
     perfil = usuario_logado["perfil"]
 
     return permissao in permissoes.get(perfil, [])
+
 
 
 def conferir_tabelas():
@@ -251,6 +269,7 @@ def cadastrar_cliente(nome, telefone):
             SELECT id
             FROM clientes
             WHERE telefone = ?
+            AND ativo = 1
         """, (telefone,)).fetchone()
 
         # Se encontrou, reutiliza o ID existente.
@@ -462,6 +481,7 @@ def atualizar_cliente(cliente_id, novo_nome, novo_telefone):
     return resultado.rowcount
 
 
+
 def consultar_clientes():
     conexao = conectar()
 
@@ -477,8 +497,13 @@ def consultar_clientes():
             enderecos.complemento,
             enderecos.referencia
         FROM clientes
+
         LEFT JOIN enderecos
             ON clientes.id = enderecos.cliente_id
+            AND enderecos.ativo = 1
+
+        WHERE clientes.ativo = 1
+
         ORDER BY clientes.id, enderecos.id
     """).fetchall()
 
@@ -668,6 +693,301 @@ def confirmar_pagamento_antecipado(pedido_id, forma_pagamento, usuario):
 
         conexao.commit()
         return "Pagamento antecipado confirmado com sucesso!"
+
+    finally:
+        conexao.close()
+
+
+def consultar_motoboys():
+    """Retorna todos os motoboys ativos para o proprietário."""
+    conexao = conectar()
+
+    motoboys = conexao.execute("""
+        SELECT id, nome
+        FROM usuarios
+        WHERE perfil = 'motoboy'
+          AND ativo = 1
+        ORDER BY nome
+    """).fetchall()
+
+    conexao.close()
+
+    return [dict(motoboy) for motoboy in motoboys]
+
+
+def cadastrar_entrega_extra(
+    motoboy_id,
+    tipo,
+    taxa_entrega,
+    valor_recebido
+):
+    """Registra uma entrega extra vinculada ao motoboy."""
+
+    tipos_validos = ("dinheiro", "cartao", "so_entrega")
+
+    if tipo not in tipos_validos:
+        return "Tipo de entrega inválido."
+
+    if taxa_entrega < 0 or valor_recebido < 0:
+        return "Os valores não podem ser negativos."
+
+    if tipo == "so_entrega":
+        valor_recebido = 0
+
+    conexao = conectar()
+
+    try:
+        motoboy = conexao.execute("""
+            SELECT id
+            FROM usuarios
+            WHERE id = ?
+              AND perfil = 'motoboy'
+              AND ativo = 1
+        """, (motoboy_id,)).fetchone()
+
+        if motoboy is None:
+            return "Motoboy não encontrado ou inativo."
+
+        conexao.execute("""
+            INSERT INTO entregas_extras (
+                motoboy_id,
+                tipo,
+                taxa_entrega,
+                valor_recebido,
+                data
+            )
+            VALUES (?, ?, ?, ?, DATE('now', 'localtime'))
+        """, (
+            motoboy_id,
+            tipo,
+            taxa_entrega,
+            valor_recebido
+        ))
+
+        conexao.commit()
+        return "Entrega extra registrada com sucesso!"
+
+    finally:
+        conexao.close()
+
+
+def consultar_entregas_extras(data, motoboy_id=None):
+    """Consulta as entregas extras de um dia."""
+
+    conexao = conectar()
+
+    consulta = """
+        SELECT
+            entregas_extras.id,
+            entregas_extras.motoboy_id,
+            usuarios.nome AS motoboy,
+            entregas_extras.tipo,
+            entregas_extras.taxa_entrega,
+            entregas_extras.valor_recebido,
+            entregas_extras.data,
+            entregas_extras.criado_em
+        FROM entregas_extras
+        INNER JOIN usuarios
+            ON entregas_extras.motoboy_id = usuarios.id
+        WHERE entregas_extras.data = ?
+    """
+
+    parametros = [data]
+
+    if motoboy_id is not None:
+        consulta += " AND entregas_extras.motoboy_id = ?"
+        parametros.append(motoboy_id)
+
+    consulta += " ORDER BY entregas_extras.id DESC"
+
+    resultados = conexao.execute(
+        consulta,
+        parametros
+    ).fetchall()
+
+    conexao.close()
+
+    return [dict(item) for item in resultados]
+
+
+def resumir_entregas_extras(data, motoboy_id=None):
+    """Calcula os totais das entregas extras do dia."""
+
+    conexao = conectar()
+
+    consulta = """
+        SELECT
+            COUNT(*) AS quantidade,
+            COALESCE(SUM(taxa_entrega), 0) AS total_taxas,
+
+            COALESCE(SUM(
+                CASE WHEN tipo = 'dinheiro'
+                THEN valor_recebido ELSE 0 END
+            ), 0) AS recebido_dinheiro,
+
+            COALESCE(SUM(
+                CASE WHEN tipo = 'cartao'
+                THEN valor_recebido ELSE 0 END
+            ), 0) AS recebido_cartao,
+
+            COALESCE(SUM(valor_recebido), 0) AS total_recebido
+
+        FROM entregas_extras
+        WHERE data = ?
+    """
+
+    parametros = [data]
+
+    if motoboy_id is not None:
+        consulta += " AND motoboy_id = ?"
+        parametros.append(motoboy_id)
+
+    resumo = conexao.execute(
+        consulta,
+        parametros
+    ).fetchone()
+
+    conexao.close()
+
+    return dict(resumo)
+
+
+
+def editar_usuario(usuario_id, nome, usuario, senha=None, perfil=None):
+    """Atualiza os dados de uma conta sem apagar seu histórico."""
+
+    nome = nome.strip()
+    usuario = usuario.strip()
+
+    if not nome or not usuario:
+        return "Nome e login são obrigatórios."
+
+    if senha and len(senha) < 8:
+        return "A senha deve ter pelo menos 8 caracteres."
+
+    perfis_validos = ("proprietario", "atendente", "motoboy")
+
+    conexao = conectar()
+
+    try:
+        existente = conexao.execute("""
+            SELECT id FROM usuarios WHERE id = ?
+        """, (usuario_id,)).fetchone()
+
+        if existente is None:
+            return "Usuário não encontrado."
+
+        if perfil is not None and perfil not in perfis_validos:
+            return "Perfil inválido."
+
+        campos = ["nome = ?", "usuario = ?"]
+        valores = [nome, usuario]
+
+        if senha:
+            campos.append("senha_hash = ?")
+            valores.append(generate_password_hash(senha))
+
+        if perfil is not None:
+            campos.append("perfil = ?")
+            valores.append(perfil)
+
+        valores.append(usuario_id)
+
+        conexao.execute(
+            f"UPDATE usuarios SET {', '.join(campos)} WHERE id = ?",
+            valores
+        )
+
+        conexao.commit()
+        return "Usuário atualizado com sucesso!"
+
+    except sqlite3.IntegrityError:
+        return "Esse nome de usuário já está cadastrado."
+
+    finally:
+        conexao.close()
+
+
+
+def desativar_usuario(usuario_id, usuario_logado_id):
+    """Desativa um usuário sem apagar seu histórico."""
+
+    if usuario_id == usuario_logado_id:
+        return "Você não pode desativar sua própria conta."
+
+    conexao = conectar()
+
+    try:
+        usuario = conexao.execute("""
+            SELECT id, perfil, ativo
+            FROM usuarios
+            WHERE id = ?
+        """, (usuario_id,)).fetchone()
+
+        if usuario is None:
+            return "Usuário não encontrado."
+
+        if usuario["ativo"] == 0:
+            return "Este usuário já está inativo."
+
+        # Impede desativar o último proprietário ativo.
+        if usuario["perfil"] == "proprietario":
+            quantidade = conexao.execute("""
+                SELECT COUNT(*) AS total
+                FROM usuarios
+                WHERE perfil = 'proprietario'
+                  AND ativo = 1
+            """).fetchone()["total"]
+
+            if quantidade <= 1:
+                return "Não é possível desativar o último proprietário."
+
+        conexao.execute("""
+            UPDATE usuarios
+            SET ativo = 0
+            WHERE id = ?
+        """, (usuario_id,))
+
+        conexao.commit()
+
+        return "Usuário desativado com sucesso!"
+
+    finally:
+        conexao.close()
+
+
+def desativar_cliente(cliente_id):
+    """Desativa um cliente e seus endereços sem apagar pedidos antigos."""
+
+    conexao = conectar()
+
+    try:
+        cliente = conexao.execute("""
+            SELECT id, ativo
+            FROM clientes
+            WHERE id = ?
+        """, (cliente_id,)).fetchone()
+
+        if cliente is None:
+            return "Cliente não encontrado."
+
+        if cliente["ativo"] == 0:
+            return "Este cliente já está inativo."
+
+        conexao.execute("""
+            UPDATE clientes
+            SET ativo = 0
+            WHERE id = ?
+        """, (cliente_id,))
+
+        conexao.execute("""
+            UPDATE enderecos
+            SET ativo = 0
+            WHERE cliente_id = ?
+        """, (cliente_id,))
+
+        conexao.commit()
+        return "Cliente excluído com sucesso!"
 
     finally:
         conexao.close()

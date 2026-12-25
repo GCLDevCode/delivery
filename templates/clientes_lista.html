@@ -92,6 +92,15 @@
                            class="botao botao-secundario">
                             Editar cliente
                         </a>
+                        
+                        <form method="POST"
+                            action="{{ url_for('excluir_cliente', cliente_id=cliente.id) }}"
+                            onsubmit="return confirm('Deseja realmente excluir este cliente? Os pedidos antigos serão preservados.');">
+
+                            <button type="submit" class="botao botao-perigo">
+                                Excluir cliente
+                            </button>
+                        </form>
 
                         <a href="{{ url_for('novo_endereco', cliente_id=cliente.id) }}"
                            class="botao">

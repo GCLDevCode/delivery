@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Editar usuário - Tempero Caseiro</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+<div class="extra-container">
+
+    <header class="extra-cabecalho">
+        <h1>Editar cadastro</h1>
+        <p>Atualize os dados da conta.</p>
+    </header>
+
+    {% if mensagem %}
+        <div class="extra-mensagem">{{ mensagem }}</div>
+    {% endif %}
+
+    <form method="POST" class="extra-formulario">
+
+        <div class="extra-campo">
+            <label for="nome">Nome completo</label>
+            <input
+                type="text"
+                id="nome"
+                name="nome"
+                value="{{ usuario.nome }}"
+                required
+            >
+        </div>
+
+        <div class="extra-campo">
+            <label for="usuario">Nome de usuário para login</label>
+            <input
+                type="text"
+                id="usuario"
+                name="usuario"
+                value="{{ usuario.usuario }}"
+                required
+            >
+        </div>
+
+        <div class="extra-campo">
+            <label for="senha">Nova senha</label>
+
+            <div class="campo-senha">
+                <input
+                    type="password"
+                    id="senha"
+                    name="senha"
+                    minlength="8"
+                    autocomplete="new-password"
+                >
+
+                <button
+                    type="button"
+                    class="botao-olho"
+                    onclick="alternarSenha()"
+                    aria-label="Mostrar senha"
+                >👁</button>
+            </div>
+
+            <small>
+                Deixe em branco para manter a senha atual.
+                Se alterar, use pelo menos 8 caracteres.
+            </small>
+        </div>
+
+        {% if session.get("perfil") == "proprietario"
+              and usuario.id != session.get("usuario_id") %}
+
+            <div class="extra-campo">
+                <label for="perfil">Perfil de acesso</label>
+
+                <select id="perfil" name="perfil" required>
+
+                    <option value="proprietario"
+                        {% if usuario.perfil == "proprietario" %}selected{% endif %}>
+                        Proprietário
+                    </option>
+
+                    <option value="atendente"
+                        {% if usuario.perfil == "atendente" %}selected{% endif %}>
+                        Atendente
+                    </option>
+
+                    <option value="motoboy"
+                        {% if usuario.perfil == "motoboy" %}selected{% endif %}>
+                        Motoboy
+                    </option>
+
+                </select>
+            </div>
+
+        {% endif %}
+
+        <button type="submit" class="extra-botao">
+            Salvar alterações
+        </button>
+
+    </form>
+
+    <nav class="extra-links">
+        <a href="{{ url_for('listar_usuarios') }}">Voltar aos usuários</a>
+        <a href="{{ url_for('inicio') }}">Voltar ao painel</a>
+    </nav>
+
+</div>
+
+<script>
+function alternarSenha() {
+    const campo = document.getElementById("senha");
+    const botao = document.querySelector(".botao-olho");
+
+    if (campo.type === "password") {
+        campo.type = "text";
+        botao.textContent = "🙈";
+        botao.setAttribute("aria-label", "Ocultar senha");
+    } else {
+        campo.type = "password";
+        botao.textContent = "👁";
+        botao.setAttribute("aria-label", "Mostrar senha");
+    }
+}
+</script>
+
+</body>
+</html>

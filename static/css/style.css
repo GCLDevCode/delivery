@@ -890,7 +890,7 @@ label {
 
     background: var(--cor-superficie);
     border: 1px solid var(--cor-borda);
-    border-left: 5px solid var(--cor-primaria);
+    border-left: 5px solid var(--cor-principal);
     border-radius: var(--raio-grande);
 
     box-shadow: var(--sombra-padrao);
@@ -952,7 +952,7 @@ label {
 }
 
 .pedido-total-preview strong {
-    color: var(--cor-primaria);
+    color: var(--cor-principal);
     font-size: 22px;
 }
 
@@ -1185,7 +1185,7 @@ label {
 }
 
 .entrega-total strong {
-    color: var(--cor-primaria);
+    color: var(--cor-principal);
     font-size: 21px;
 }
 
@@ -1280,7 +1280,7 @@ label {
 }
 
 .entrega-troco strong {
-    color: var(--cor-primaria);
+    color: var(--cor-principal);
     font-size: 18px;
 }
 
@@ -1320,4 +1320,359 @@ label {
         font-size: 19px;
     }
 
+}
+
+
+/* =========================================================
+   20. ENTREGAS EXTRAS E RELATÓRIOS DOS MOTOBOYS
+   ========================================================= */
+
+/* Estrutura principal */
+.extra-container {
+    width: 100%;
+    max-width: 650px;
+    margin: 30px auto;
+    padding: 24px;
+    box-sizing: border-box;
+}
+
+.relatorio-container {
+    max-width: 850px;
+}
+
+/* Cabeçalho */
+.extra-cabecalho {
+    margin-bottom: 25px;
+}
+
+.extra-cabecalho h1 {
+    margin-bottom: 8px;
+}
+
+.extra-cabecalho p {
+    color: #666;
+}
+
+/* Formulários */
+.extra-formulario,
+.relatorio-filtros {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+}
+
+.extra-campo {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+}
+
+.extra-campo label {
+    font-weight: 600;
+}
+
+.extra-campo input,
+.extra-campo select {
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    box-sizing: border-box;
+    font-size: 16px;
+}
+
+.extra-campo small {
+    color: #777;
+}
+
+/* Botões */
+.extra-botao {
+    width: 100%;
+    min-height: 48px;
+    padding: 12px;
+    border: none;
+    border-radius: 8px;
+    background: #287a45;
+    color: white;
+    font-size: 16px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.extra-botao:hover {
+    background: #206238;
+}
+
+/* Mensagens */
+.extra-mensagem {
+    margin-bottom: 18px;
+    padding: 12px;
+    border-radius: 8px;
+    background: #e8f4eb;
+    color: #245c35;
+}
+
+/* Links de navegação */
+.extra-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-top: 25px;
+}
+
+.extra-links a {
+    color: #287a45;
+    font-weight: 600;
+    text-decoration: none;
+}
+
+/* Resumo financeiro */
+.relatorio-resumo {
+    margin-top: 25px;
+    padding: 18px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+.relatorio-resumo h2,
+.relatorio-lista h2 {
+    margin-top: 0;
+    margin-bottom: 18px;
+}
+
+.relatorio-indicador {
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    padding: 13px 0;
+    border-bottom: 1px solid #eee;
+}
+
+.relatorio-indicador:last-child {
+    border-bottom: none;
+}
+
+.relatorio-indicador strong {
+    text-align: right;
+    white-space: nowrap;
+}
+
+/* Lista de entregas */
+.relatorio-lista {
+    margin-top: 30px;
+}
+
+.relatorio-entrega {
+    margin-bottom: 14px;
+    padding: 16px;
+    border: 1px solid #ddd;
+    border-radius: 10px;
+}
+
+.relatorio-entrega p {
+    margin: 10px 0;
+}
+
+.relatorio-entrega-topo {
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+}
+
+.relatorio-entrega small {
+    color: #777;
+}
+
+.relatorio-vazio {
+    padding: 20px;
+    color: #777;
+    text-align: center;
+}
+
+/* Ajustes para celular */
+@media (max-width: 600px) {
+    .extra-container {
+        margin: 10px auto;
+        padding: 16px;
+    }
+
+    .relatorio-indicador {
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .relatorio-indicador strong {
+        text-align: left;
+    }
+}
+
+/* =========================================
+   CAMPO DE SENHA COM OLHO DE VISUALIZAÇÃO
+   ========================================= */
+
+.campo-senha {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.campo-senha input {
+    width: 100%;
+    padding-right: 45px;
+    box-sizing: border-box;
+}
+
+.botao-olho {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+    padding: 5px;
+    color: #555;
+}
+
+.botao-olho:hover {
+    color: #21804b;
+}
+
+/* =========================================
+   TELA DE LOGIN - TEMPERO CASEIRO
+   ========================================= */
+
+.login-pagina {
+    min-height: 100vh;
+    margin: 0;
+    padding: 20px;
+    box-sizing: border-box;
+    background: #f3f5f4;
+    font-family: Arial, sans-serif;
+
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.login-container {
+    width: 100%;
+    max-width: 420px;
+}
+
+.login-cabecalho {
+    text-align: center;
+    margin-bottom: 25px;
+}
+
+.login-cabecalho h1 {
+    color: #267b4b;
+    font-size: 32px;
+    margin-bottom: 8px;
+}
+
+.login-cabecalho p {
+    color: #666;
+    margin: 0;
+}
+
+.login-cartao {
+    background: #ffffff;
+    padding: 30px;
+    border-radius: 12px;
+    box-shadow: 0 4px 18px rgba(0, 0, 0, 0.08);
+}
+
+.login-cartao h2 {
+    text-align: center;
+    color: #333;
+    margin-top: 0;
+    margin-bottom: 25px;
+}
+
+.login-campo {
+    margin-bottom: 20px;
+}
+
+.login-campo label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.login-campo input {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #ccc;
+    border-radius: 7px;
+    box-sizing: border-box;
+    font-size: 15px;
+}
+
+.login-campo input:focus {
+    outline: none;
+    border-color: #267b4b;
+}
+
+.login-botao {
+    width: 100%;
+    padding: 14px;
+    border: none;
+    border-radius: 7px;
+    background: #267b4b;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.login-botao:hover {
+    background: #1d633b;
+}
+
+.login-erro {
+    background: #fce8e8;
+    color: #b3261e;
+    padding: 12px;
+    border-radius: 7px;
+    margin-bottom: 20px;
+}
+
+.login-rodape {
+    text-align: center;
+    margin-top: 22px;
+    color: #888;
+    font-size: 13px;
+}
+
+/* OLHINHO DA SENHA NA TELA DE LOGIN */
+
+.login-campo .campo-senha {
+    position: relative;
+    display: flex;
+    align-items: center;
+    width: 100%;
+}
+
+.login-campo .campo-senha input {
+    width: 100%;
+    padding-right: 45px;
+    box-sizing: border-box;
+}
+
+.login-campo .botao-olho {
+    position: absolute;
+    right: 10px;
+    top: 50%;
+    transform: translateY(-50%);
+    border: none;
+    background: transparent;
+    cursor: pointer;
+    font-size: 20px;
+    padding: 5px;
+    color: #555;
 }

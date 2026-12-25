@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Relatório diário dos motoboys</title>
+
+    <link
+        rel="stylesheet"
+        href="{{ url_for('static', filename='css/style.css') }}"
+    >
+</head>
+
+<body>
+
+    <main class="extra-container relatorio-container">
+
+        <header class="extra-cabecalho">
+            <h1>Relatório diário</h1>
+            <p>Resumo das entregas extras.</p>
+        </header>
+
+        <!-- Filtros disponíveis para o proprietário -->
+        {% if session.get("perfil") == "proprietario" %}
+
+            <form method="GET" class="relatorio-filtros">
+
+                <div class="extra-campo">
+                    <label for="motoboy_id">Motoboy</label>
+
+                    <select name="motoboy_id" id="motoboy_id">
+                        <option value="">Todos os motoboys</option>
+
+                        {% for motoboy in motoboys %}
+                            <option
+                                value="{{ motoboy.id }}"
+                                {% if motoboy_id == motoboy.id %}selected{% endif %}
+                            >
+                                {{ motoboy.nome }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="extra-campo">
+                    <label for="data">Data</label>
+
+                    <input
+                        type="date"
+                        name="data"
+                        id="data"
+                        value="{{ data_selecionada }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="extra-botao">
+                    Consultar relatório
+                </button>
+
+            </form>
+
+        {% else %}
+
+            <form method="GET" class="relatorio-filtros">
+                <div class="extra-campo">
+                    <label for="data">Data do relatório</label>
+
+                    <input
+                        type="date"
+                        name="data"
+                        id="data"
+                        value="{{ data_selecionada }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="extra-botao">
+                    Consultar data
+                </button>
+            </form>
+
+        {% endif %}
+
+        <!-- Resumo financeiro -->
+        <section class="relatorio-resumo">
+
+            <h2>Resumo do dia</h2>
+
+            <div class="relatorio-indicador">
+                <span>Quantidade de entregas extras</span>
+                <strong>{{ resumo.quantidade }}</strong>
+            </div>
+
+            <div class="relatorio-indicador">
+                <span>Total das taxas a receber</span>
+                <strong>
+                    R$ {{ "%.2f"|format(resumo.total_taxas)|replace(".", ",") }}
+                </strong>
+            </div>
+
+            <div class="relatorio-indicador">
+                <span>Recebido em dinheiro</span>
+                <strong>
+                    R$ {{ "%.2f"|format(resumo.recebido_dinheiro)|replace(".", ",") }}
+                </strong>
+            </div>
+
+            <div class="relatorio-indicador">
+                <span>Recebido em cartão</span>
+                <strong>
+                    R$ {{ "%.2f"|format(resumo.recebido_cartao)|replace(".", ",") }}
+                </strong>
+            </div>
+
+            <div class="relatorio-indicador">
+                <span>Total recebido dos clientes</span>
+                <strong>
+                    R$ {{ "%.2f"|format(resumo.total_recebido)|replace(".", ",") }}
+                </strong>
+            </div>
+
+        </section>
+
+        <!-- Lista de entregas -->
+        <section class="relatorio-lista">
+
+            <h2>Entregas registradas</h2>
+
+            {% if entregas %}
+
+                {% for entrega in entregas %}
+
+                    <article class="relatorio-entrega">
+
+                        <div class="relatorio-entrega-topo">
+                            <strong>Entrega #{{ entrega.id }}</strong>
+
+                            {% if session.get("perfil") == "proprietario" %}
+                                <span>{{ entrega.motoboy }}</span>
+                            {% endif %}
+                        </div>
+
+                        <p>
+                            {% if entrega.tipo == "dinheiro" %}
+                                Recebimento em dinheiro
+                            {% elif entrega.tipo == "cartao" %}
+                                Recebimento em cartão
+                            {% else %}
+                                Somente entrega
+                            {% endif %}
+                        </p>
+
+                        <p>
+                            Taxa a receber:
+                            <strong>
+                                R$ {{ "%.2f"|format(entrega.taxa_entrega)|replace(".", ",") }}
+                            </strong>
+                        </p>
+
+                        <p>
+                            Valor recebido:
+                            <strong>
+                                R$ {{ "%.2f"|format(entrega.valor_recebido)|replace(".", ",") }}
+                            </strong>
+                        </p>
+
+                        <small>
+                            Registrado em {{ entrega.criado_em }}
+                        </small>
+
+                    </article>
+
+                {% endfor %}
+
+            {% else %}
+
+                <p class="relatorio-vazio">
+                    Nenhuma entrega extra registrada nesta data.
+                </p>
+
+            {% endif %}
+
+        </section>
+
+        <nav class="extra-links">
+            {% if session.get("perfil") == "motoboy" %}
+                <a href="{{ url_for('registrar_entrega_extra_rota') }}">
+                    Registrar outra entrega extra
+                </a>
+            {% endif %}
+
+            <a href="{{ url_for('inicio') }}">
+                Voltar ao painel
+            </a>
+        </nav>
+
+    </main>
+
+</body>
+</html>
